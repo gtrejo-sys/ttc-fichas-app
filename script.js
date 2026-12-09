@@ -49,8 +49,10 @@ const remolquesList = document.getElementById("remolquesList");
 
 const btnVistaIndividual = document.getElementById("btnVistaIndividual");
 const btnVistaMasiva = document.getElementById("btnVistaMasiva");
+const btnVistaDisponibilidad = document.getElementById("btnVistaDisponibilidad");
 const vistaIndividual = document.getElementById("vistaIndividual");
 const vistaMasiva = document.getElementById("vistaMasiva");
+const vistaDisponibilidad = document.getElementById("vistaDisponibilidad");
 
 let operadorSeleccionadoValido = false;
 let catalogsLoading = false;
@@ -82,6 +84,8 @@ btnVistaMasiva.addEventListener("click", async () => {
     setStatus(`Error cargando catálogos: ${error.message}`, "error");
   }
 });
+
+btnVistaDisponibilidad.addEventListener("click", () => cambiarVista("disponibilidad"));
 
 processBtn.addEventListener("click", processExcelFile);
 generarIndividualBtn.addEventListener("click", generarFichaIndividual);
@@ -177,12 +181,15 @@ function formatAllowedDomains() {
 function cambiarVista(vista) {
   const esIndividual = vista === "individual";
   const esMasiva = vista === "masiva";
+  const esDisponibilidad = vista === "disponibilidad";
 
   vistaIndividual.classList.toggle("active", esIndividual);
   vistaMasiva.classList.toggle("active", esMasiva);
+  vistaDisponibilidad.classList.toggle("active", esDisponibilidad);
 
   btnVistaIndividual.classList.toggle("active", esIndividual);
   btnVistaMasiva.classList.toggle("active", esMasiva);
+  btnVistaDisponibilidad.classList.toggle("active", esDisponibilidad);
 }
 
 function bloquearFormularioIndividual(bloquear) {

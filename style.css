@@ -464,3 +464,69 @@ input[readonly] {
     border-radius: 10px;
   }
 }
+/* ===== PROGRAMA: ANUNCIOS DE DISPONIBILIDAD ===== */
+.disponibilidad-panel,
+.disponibilidad-resultado {
+  background: linear-gradient(140deg, rgba(11, 20, 40, .96), rgba(9, 12, 22, .98));
+  border: 1px solid rgba(255,255,255,.13);
+  padding: clamp(15px, 2.5vw, 28px);
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+.disponibilidad-panel h2 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 29px); }
+.disponibilidad-panel > p { color: #c8d0df; }
+.disponibilidad-panel h3 { font-size: 18px; margin: 25px 0 13px; }
+.disponibilidad-catalogo { display: flex; flex-wrap: wrap; gap: 12px; }
+.disponibilidad-photo-choice {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 8px;
+  color: #e5eaf3;
+  background: #0b1427;
+  border: 2px solid rgba(255,255,255,.18);
+  width: 196px;
+  padding: 8px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.disponibilidad-photo-choice.active { border-color: #ef4444; background: #171e32; }
+.disponibilidad-photo-choice img { width: 100%; height: 100px; object-fit: cover; border-radius: 7px; }
+.disponibilidad-photo-choice span { padding: 0 3px 3px; }
+.disponibilidad-upload-label { display: block; margin-top: 15px; font-size: 13px; text-transform: none; }
+#disponibilidadFotoArchivo { display: block; max-width: 100%; margin: 7px 0; }
+.disponibilidad-hint { font-size: 13px; color: #aebbd0 !important; margin-top: 8px; }
+.disponibilidad-rows { display: grid; gap: 9px; max-width: 650px; }
+.disponibilidad-row { display: flex; align-items: center; gap: 7px; }
+.disponibilidad-row input {
+  flex: 1;
+  min-width: 0;
+  background: #f5f6fa;
+  color: #111827;
+  border: 2px solid #2c3b59;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.disponibilidad-row input:focus { outline: 2px solid #ef4444; outline-offset: 1px; }
+.disponibilidad-remove { width: 37px; height: 43px; background: #263047; padding: 0; font-size: 24px; }
+.disponibilidad-row:last-child .disponibilidad-remove { visibility: hidden; }
+#generarDisponibilidadBtn { margin-top: 9px; font-size: 16px; padding: 13px 20px; }
+#disponibilidadStatus { min-height: 20px; font-size: 14px; margin: 12px 0 0; }
+.disponibilidad-resultado[hidden] { display: none !important; }
+.disponibilidad-result-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+.disponibilidad-result-header h3 { margin: 0; }
+.disponibilidad-resultado canvas {
+  display: block;
+  width: min(100%, 700px);
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  box-shadow: 0 14px 35px rgba(0,0,0,.45);
+}
+@media (max-width: 760px) {
+  .disponibilidad-photo-choice { width: min(48%, 196px); }
+  .disponibilidad-result-header { align-items: stretch; }
+  .disponibilidad-result-header button { width: 100%; }
+}

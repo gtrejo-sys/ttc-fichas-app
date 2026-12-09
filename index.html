@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador de Fichas TTC</title>
+  <title>TTC | Herramientas</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -12,7 +12,7 @@
   <!-- 🔐 LOGIN -->
   <div id="loginScreen" style="display:flex;min-height:100vh;align-items:center;justify-content:center;background:#0b1220;">
     <div style="background:#111827;padding:32px;border-radius:16px;text-align:center;max-width:420px;width:90%;color:white;">
-      <h2 style="margin-top:0;">TTC Fichas</h2>
+      <h2 style="margin-top:0;">Herramientas TTC</h2>
       <p>Inicia sesión para continuar</p>
       <button id="googleLoginBtn" style="padding:12px 18px;border:none;border-radius:10px;background:#e10600;color:white;cursor:pointer;">
         Continuar con Google
@@ -25,13 +25,14 @@
   <div class="app" id="mainApp" style="display:none;">
 
     <div class="topbar">
-      <h1>Generador de Fichas</h1>
+      <h1>Herramientas TTC</h1>
       <p id="status">Listo.</p>
     </div>
 
     <div class="main-menu">
       <button id="btnVistaIndividual" class="menu-btn">Ficha individual</button>
       <button id="btnVistaMasiva" class="menu-btn">Carga masiva</button>
+      <button id="btnVistaDisponibilidad" class="menu-btn">Disponibilidad</button>
     </div>
 
     <!-- INDIVIDUAL -->
@@ -70,6 +71,34 @@
 
       <div id="summary"></div>
       <div id="results"></div>
+    </section>
+
+    <!-- DISPONIBILIDAD -->
+    <section id="vistaDisponibilidad" class="view" aria-label="Anuncios de disponibilidad">
+      <div class="disponibilidad-panel">
+        <h2>Generar anuncio de disponibilidad</h2>
+        <p>Selecciona una fotografía, escribe las ubicaciones y genera un anuncio listo para compartir.</p>
+
+        <h3>1. Fotografía</h3>
+        <div id="disponibilidadCatalogo" class="disponibilidad-catalogo" aria-label="Catálogo de fotografías"></div>
+        <label class="disponibilidad-upload-label" for="disponibilidadFotoArchivo">O utilizar otra fotografía (JPG, PNG o WebP)</label>
+        <input id="disponibilidadFotoArchivo" type="file" accept="image/jpeg,image/png,image/webp" />
+        <p class="disponibilidad-hint">Si no seleccionas otra, se utilizará la imagen predeterminada.</p>
+
+        <h3>2. Disponibilidad en</h3>
+        <div id="disponibilidadRenglones" class="disponibilidad-rows"></div>
+        <p class="disponibilidad-hint">Al llenar el último renglón se agregará otro automáticamente. No se mostrarán renglones vacíos.</p>
+        <button id="generarDisponibilidadBtn" type="button">Generar anuncio</button>
+        <p id="disponibilidadStatus" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="disponibilidadResultado" class="disponibilidad-resultado" hidden>
+        <div class="disponibilidad-result-header">
+          <h3>Vista previa</h3>
+          <button id="descargarDisponibilidadBtn" type="button">Descargar PNG</button>
+        </div>
+        <canvas id="disponibilidadCanvas" width="1122" height="1402" role="img" aria-label="Anuncio de disponibilidad TTC generado"></canvas>
+      </div>
     </section>
 
   </div>
@@ -119,6 +148,7 @@
 
   <!-- 🧠 TU SCRIPT -->
   <script src="script.js"></script>
+  <script src="disponibilidad.js"></script>
 
 </body>
 </html>
