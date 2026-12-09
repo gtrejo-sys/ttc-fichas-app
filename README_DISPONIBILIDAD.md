@@ -1,50 +1,43 @@
-# Nuevo módulo: anuncios de disponibilidad TTC
+# TTC: Anuncios de disponibilidad (v2)
 
-Esta versión agrega una tercera opción de menú a la aplicación existente:
+## Cambios
 
-- Ficha individual (sin alterar la funcionalidad previa).
-- Carga masiva (sin alterar la funcionalidad previa).
-- **Disponibilidad**: seleccionar foto, escribir ubicaciones, generar y descargar PNG.
+- Los renglones de disponibilidad se muestran desde HTML, aun si JavaScript no carga.
+- El catalogo lo controla la pestaña `DISPONIBILIDAD_FOTOS` del mismo Google Sheets usado por las fichas.
+- Sin carga libre de imagenes para los usuarios; solo opciones activas.
+- La foto y los iconos predeterminados van incorporados a `disponibilidad.js`, no requieren subir subcarpetas.
+- Fichas individuales, carga masiva y API `/api/catalogos` quedan intactas.
 
-## Uso
+## Google Sheets
 
-1. Entra con Google igual que siempre.
-2. Pulsa **Disponibilidad**.
-3. Selecciona una foto del catálogo o, opcionalmente, carga una imagen desde tu dispositivo. La foto predeterminada es la de la referencia que compartiste.
-4. Escribe la primera ubicación. Al escribir en el último renglón aparecerá otro en blanco.
-5. Pulsa **Generar anuncio** y luego **Descargar PNG**.
+Pestana `DISPONIBILIDAD_FOTOS`, cinco columnas:
 
-Los renglones vacíos no se incluyen. La longitud del anuncio se adapta al número de ubicaciones sin reducir las tarjetas a tamaños ilegibles.
+`ID | NOMBRE | RUTA_O_URL | ACTIVA | PREDETERMINADA`
 
-## Archivos agregados
+Ejemplo:
 
-- `disponibilidad.js`: formulario, catálogo y renderizado PNG en Canvas 2D sin bibliotecas nuevas.
-- `assets/disponibilidad/camion-ttc.webp`: foto recortada de la imagen de ejemplo facilitada por el usuario.
-- `assets/disponibilidad/logo-ttc-referencia.png`: logo TTC recortado de la imagen de referencia (respaldo local para asegurar que el PNG se pueda descargar sin errores de CORS).
-- `assets/disponibilidad/copo-referencia.png`: icono copo de la imagen de referencia.
+`ttc-principal | Camion TTC (predeterminada) | builtin:principal | SI | SI`
 
-## Cómo añadir fotos fijas al catálogo
+Para agregar otra foto: subela a Google Drive (JPG/PNG/WebP <= 8 MB), dale acceso de lector a la cuenta de servicio indicada en la variable `GOOGLE_CLIENT_EMAIL` de Vercel, y pega el enlace de Drive en RUTA_O_URL. Pon ACTIVA=SI; PREDETERMINADA=SI solo en una fila. Los usuarios podran ver y elegir solo las filas activas.
 
-1. Copia un archivo JPG, PNG o WebP dentro de `assets/disponibilidad/`.
-2. En `disponibilidad.js`, agrega una entrada en `PHOTO_CATALOG`:
+Nota: el backend permite tambien `assets/disponibilidad/nombre.jpg`, pero esa ruta exige subir la imagen a GitHub/Vercel. Los enlaces externos no-Drive se ignoran para seguridad y para evitar errores CORS en exportacion PNG.
 
-```js
-{ id: "mi-foto", title: "Camión TTC 2", src: "assets/disponibilidad/mi-foto.jpg" },
-```
+## Subir a GitHub
 
-Las fotos cargadas desde el navegador no se guardan en GitHub ni en la base de datos.
+Archivos a reemplazar en la raiz: `index.html` y `disponibilidad.js`.
+Nuevo archivo dentro de carpeta `api`: `api/disponibilidad.js`. En GitHub, entra a `api/` antes de usar `Add file > Upload files`. No lo subas a la raiz.
 
-## Instalación en GitHub/Vercel
+No hace falta actualizar `script.js`, `style.css` ni `api/catalogos.js`.
 
-Sube/actualiza los archivos de esta carpeta **manteniendo exactamente sus rutas**. Asegúrate de incluir `disponibilidad.js` y la carpeta `assets/disponibilidad/`.
+## Probar
 
-El proyecto de Vercel conectado a GitHub hará el deploy si tiene activa la integración existente. No hacen falta nuevas variables de entorno, permisos de Firebase ni bibliotecas npm.
+1. Confirma que el ultimo despliegue en Vercel diga Ready.
+2. Abre la pagina y usa Ctrl+F5.
+3. En Disponibilidad debe aparecer un cuadro para ubicacion aun si el JS falla.
+4. Al entrar, el catalogo intenta actualizarse desde la API (requiere Google Login).
+5. Si no hay acceso a la pestana o a la foto de Drive, la foto predeterminada sigue disponible.
+6. Si la foto de Drive no carga, verifica que el enlace sea de un archivo (no carpeta), formato compatible y compartido con la cuenta de servicio.
 
-Para un primer deploy prudente: crea una rama en GitHub, prueba una vista previa de Vercel y luego incorpora los cambios a `main`.
+## Seguridad
 
-## Consideraciones
-
-- Se conservan `api/catalogos.js`, `README_SEGURIDAD.md`, `vercel.json` y las restricciones originales a `transportesttc.com.mx` y `kananlogistic.com.mx`.
-- El nuevo módulo no guarda textos ni imágenes en servidores; la composición PNG sucede en el navegador.
-- El logo remoto usado en fichas está definido en `script.js` mediante `EMPRESA_LOGO_URL`. Para garantizar una exportación PNG sin bloqueo por permisos de Google Drive, este módulo utiliza la versión local recortada de la imagen TTC proporcionada como referencia. Si se cuenta con el archivo original del logo, puede reemplazarse `assets/disponibilidad/logo-ttc-referencia.png` manteniendo el mismo nombre.
-- Comprueba visualmente el logo (archivo local de referencia) antes de desplegarlo al público: fue recortado de la captura del anuncio, no descargado de la URL de Drive.
+El nuevo endpoint `/api/disponibilidad` valida Firebase y los dominios autorizados de TTC y Kanan. Para servir una foto de Drive comprueba que el ID se encuentre en una fila activa del catalogo. No acepta URLs arbitrarias; no cambia la seguridad existente del programa de fichas.

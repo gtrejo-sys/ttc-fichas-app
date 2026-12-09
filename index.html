@@ -81,12 +81,14 @@
 
         <h3>1. Fotografía</h3>
         <div id="disponibilidadCatalogo" class="disponibilidad-catalogo" aria-label="Catálogo de fotografías"></div>
-        <label class="disponibilidad-upload-label" for="disponibilidadFotoArchivo">O utilizar otra fotografía (JPG, PNG o WebP)</label>
-        <input id="disponibilidadFotoArchivo" type="file" accept="image/jpeg,image/png,image/webp" />
-        <p class="disponibilidad-hint">Si no seleccionas otra, se utilizará la imagen predeterminada.</p>
+        <p id="disponibilidadCatalogStatus" class="disponibilidad-hint" role="status">Cargando catálogo de fotografías autorizadas...</p>
+        <p class="disponibilidad-hint">Las fotografías son administradas por TTC desde Google Sheets.</p>
 
         <h3>2. Disponibilidad en</h3>
-        <div id="disponibilidadRenglones" class="disponibilidad-rows"></div>
+        <div id="disponibilidadRenglones" class="disponibilidad-rows">
+          <div class="disponibilidad-row"><input type="text" maxlength="90" placeholder="Escribe una ubicación" aria-label="Ubicación disponible" /></div>
+        </div>
+        <p id="disponibilidadInitNotice" class="disponibilidad-hint">Preparando formulario... Si permanece así, comprueba que se haya cargado disponibilidad.js.</p>
         <p class="disponibilidad-hint">Al llenar el último renglón se agregará otro automáticamente. No se mostrarán renglones vacíos.</p>
         <button id="generarDisponibilidadBtn" type="button">Generar anuncio</button>
         <p id="disponibilidadStatus" role="status" aria-live="polite"></p>
