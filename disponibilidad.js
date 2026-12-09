@@ -98,6 +98,7 @@
       const payload = await response.json();
       const candidates = (Array.isArray(payload.photos) ? payload.photos : []).slice(0, 30);
       const next = [];
+      const failedPhotos = [];
       for (const candidate of candidates) {
         let src = "";
         if (candidate.type === "builtin") {
@@ -109,12 +110,19 @@
             const imageResponse = await fetch("/api/disponibilidad?imageId="+encodeURIComponent(candidate.fileId), {
               headers: {Authorization: `Bearer ${token}`}, cache: "no-store"
             });
-            if (!imageResponse.ok) throw new Error("HTTP "+imageResponse.status);
+            if (!imageResponse.ok) {
+              const details = await imageResponse.json().catch(() => ({}));
+              throw new Error(details.error || "HTTP "+imageResponse.status);
+            }
             const blob = await imageResponse.blob();
-            src = URL.createObjectURL(blob);
+            const imageUrl = URL.createObjectURL(blob);
+            try { await loadImage(imageUrl); }
+            catch (error) { URL.revokeObjectURL(imageUrl); throw error; }
+            src = imageUrl;
             loadedPhotoUrls.push(src);
           } catch (error) {
             console.warn("No se pudo leer la imagen autorizada", candidate.id, error);
+            failedPhotos.push(`${candidate.title || candidate.id}: ${error.message}`);
             continue;
           }
         }
@@ -129,6 +137,9 @@
       ui.catalogStatus.textContent = photos.length
         ? `${photos.length} fotografia(s) autorizada(s). Administradas desde Google Sheets.`
         : "No hay fotografias activas y validas en Google Sheets. Solicita al administrador que active alguna.";
+      if (failedPhotos.length) {
+        ui.catalogStatus.textContent += ` No se pudieron cargar ${failedPhotos.length} foto(s). ${failedPhotos.join("; ")}`;
+      }
     } catch(error) {
       console.warn("No se pudo actualizar el catalogo de disponibilidad", error);
       ui.catalogStatus.textContent = "No se pudo consultar Google Sheets. Puedes usar la foto predeterminada.";

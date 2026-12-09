@@ -22,6 +22,8 @@ Para agregar otra foto: subela a Google Drive (JPG/PNG/WebP <= 8 MB), dale acces
 
 Nota: el backend permite tambien `assets/disponibilidad/nombre.jpg`, pero esa ruta exige subir la imagen a GitHub/Vercel. Los enlaces externos no-Drive se ignoran para seguridad y para evitar errores CORS en exportacion PNG.
 
+Las fotos privadas se leen mediante la API de Drive con la cuenta de servicio (requiere Google Drive API habilitada). Si Drive rechaza esa lectura con 403 o 404, el servidor intenta descargar el mismo archivo mediante su enlace público. Esta alternativa solo funciona si el archivo ya permite lectura mediante enlace; no cambia sus permisos. Ambas vías conservan la verificación Firebase, el catálogo activo, los formatos permitidos y el límite de 8 MB. Si una foto falla, el catálogo muestra su nombre y el motivo en lugar de omitirla silenciosamente.
+
 ## Subir a GitHub
 
 Archivos a reemplazar en la raiz: `index.html` y `disponibilidad.js`.
