@@ -15,7 +15,7 @@ const CATALOG_SHEET_NAMES = {
   marcas: "MARCAS",
 };
 
-const EMPRESA_LOGO_URL = "https://drive.google.com/thumbnail?id=17pkobl5CWMAiRHwRdbAS_uMmrv634bK0&sz=w1000";
+const EMPRESA_LOGO_URL = "/assets/brand/logo-ttc.png";
 
 const state = {
   tractores: new Map(),
@@ -23,11 +23,6 @@ const state = {
   operadores: new Map(),
   marcas: new Map(),
   catalogsLoaded: false,
-};
-
-const localOperatorPhotos = {
-  "ERNESTO CASTANEDA": "img/1.png",
-  "JUAN PEREZ": "img/2.png",
 };
 
 const statusEl = document.getElementById("status");
@@ -56,6 +51,25 @@ const vistaDisponibilidad = document.getElementById("vistaDisponibilidad");
 
 let operadorSeleccionadoValido = false;
 let catalogsLoading = false;
+let catalogsPromise = null;
+let sessionEpoch = 0;
+
+document.getElementById("btnVistaInicio").addEventListener("click", () => cambiarVista("inicio"));
+document.querySelector(".app-brand").addEventListener("click", event => { event.preventDefault(); cambiarVista("inicio"); });
+document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
+  ({individual:btnVistaIndividual,masiva:btnVistaMasiva,disponibilidad:btnVistaDisponibilidad})[button.dataset.view].click();
+}));
+document.getElementById("mobileMenuBtn").addEventListener("click", event => {
+  const open = document.getElementById("sidebar").classList.toggle("is-open");
+  event.currentTarget.setAttribute("aria-expanded", String(open));
+});
+document.getElementById("downloadAllBtn").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try { await window.ttcFichas.downloadAll(resultsEl); }
+  catch (error) { setStatus(error.message, "error"); }
+  finally { button.disabled = false; }
+});
 
 bloquearFormularioIndividual(true);
 
@@ -97,21 +111,9 @@ operadorInput.addEventListener("change", () => {
     state.operadores.has(normalizeKey(valor)) ||
     state.operadores.has(normalizeKey(stripPrefix(valor)));
 
-  if (existe) {
-    operadorSeleccionadoValido = true;
-    operadorInput.readOnly = true;
-  } else {
-    operadorSeleccionadoValido = false;
-  }
+  operadorSeleccionadoValido = existe;
 });
-
-operadorInput.addEventListener("click", () => {
-  if (operadorInput.readOnly) {
-    operadorInput.readOnly = false;
-    operadorInput.value = "";
-    operadorSeleccionadoValido = false;
-  }
-});
+operadorInput.addEventListener("input", () => { operadorSeleccionadoValido = false; });
 
 window.addEventListener("load", iniciarAutenticacion);
 
@@ -126,6 +128,13 @@ async function iniciarAutenticacion() {
     }
 
     const { auth, provider, signInWithPopup, onAuthStateChanged, signOut } = window.ttcAuth;
+    document.getElementById("logoutBtn").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try { await signOut(auth); }
+      catch (error) { setStatus("No se pudo cerrar sesión. Inténtalo de nuevo.", "error"); }
+      finally { button.disabled = false; }
+    });
 
     googleLoginBtn.addEventListener("click", async () => {
   try {
@@ -153,12 +162,15 @@ async function iniciarAutenticacion() {
         }
 
         loginScreenEl.style.display = "none";
-        mainAppEl.style.display = "block";
+        mainAppEl.style.display = "grid";
+        document.getElementById("userEmail").textContent = user.email;
+        cambiarVista("inicio");
         setStatus(`Sesión iniciada: ${user.email}`, "ok");
       } else {
         loginScreenEl.style.display = "flex";
         mainAppEl.style.display = "none";
         loginStatusEl.textContent = "";
+        limpiarSesion();
       }
     });
   } catch (error) {
@@ -182,6 +194,12 @@ function cambiarVista(vista) {
   const esIndividual = vista === "individual";
   const esMasiva = vista === "masiva";
   const esDisponibilidad = vista === "disponibilidad";
+  const esInicio = !vista || vista === "inicio";
+  document.getElementById("vistaInicio").classList.toggle("active", esInicio);
+  document.getElementById("btnVistaInicio").classList.toggle("active", esInicio);
+  document.getElementById("viewTitle").textContent = esIndividual ? "Ficha individual" : esMasiva ? "Carga masiva" : esDisponibilidad ? "Disponibilidad" : "Inicio";
+  document.getElementById("sidebar").classList.remove("is-open");
+  document.getElementById("mobileMenuBtn").setAttribute("aria-expanded", "false");
 
   vistaIndividual.classList.toggle("active", esIndividual);
   vistaMasiva.classList.toggle("active", esMasiva);
@@ -190,6 +208,23 @@ function cambiarVista(vista) {
   btnVistaIndividual.classList.toggle("active", esIndividual);
   btnVistaMasiva.classList.toggle("active", esMasiva);
   btnVistaDisponibilidad.classList.toggle("active", esDisponibilidad);
+}
+
+function limpiarSesion() {
+  sessionEpoch++;
+  state.tractores.clear(); state.remolques.clear(); state.operadores.clear(); state.marcas.clear();
+  state.catalogsLoaded = false;
+  catalogsPromise = null; catalogsLoading = false;
+  window.ttcFichas.clear();
+  resultsEl.replaceChildren(); individualResultEl.replaceChildren(); summaryEl.replaceChildren();
+  operadoresList.replaceChildren(); tractoresList.replaceChildren(); remolquesList.replaceChildren();
+  operadorInput.value = ""; tractorInput.value = ""; remolqueInput.value = ""; excelFileEl.value = "";
+  operadorSeleccionadoValido = false;
+  document.getElementById("userEmail").textContent = "";
+  document.getElementById("downloadAllBtn").hidden = true;
+  bloquearFormularioIndividual(true);
+  cambiarVista("inicio");
+  window.dispatchEvent(new Event("ttc:signout"));
 }
 
 function bloquearFormularioIndividual(bloquear) {
@@ -216,7 +251,7 @@ function resetVistaIndividualPorError() {
 
 function setStatus(message, type = "") {
   statusEl.textContent = message;
-  statusEl.className = type;
+  statusEl.className = `workspace-status ${type}`;
 }
 
 function normalizeHeader(value) {
@@ -343,7 +378,7 @@ function convertGoogleDriveImageUrl(url) {
 
 async function cargarCatalogosSiEsNecesario() {
   if (state.catalogsLoaded) return;
-  if (catalogsLoading) return;
+  if (catalogsLoading) return ensureCatalogsLoaded();
 
   catalogsLoading = true;
 
@@ -358,6 +393,15 @@ async function cargarCatalogosSiEsNecesario() {
 
 async function ensureCatalogsLoaded() {
   if (state.catalogsLoaded) return;
+  if (catalogsPromise) return catalogsPromise;
+  const pending = readCatalogs();
+  catalogsPromise = pending;
+  try { return await pending; }
+  finally { if (catalogsPromise === pending) catalogsPromise = null; }
+}
+
+async function readCatalogs() {
+  const epoch = sessionEpoch;
 
   const user = window.ttcAuth?.auth?.currentUser;
   if (!user) {
@@ -373,6 +417,7 @@ async function ensureCatalogsLoaded() {
   });
 
   const payload = await response.json().catch(() => null);
+  if (epoch !== sessionEpoch || window.ttcAuth?.auth?.currentUser !== user) throw new Error("Sesión finalizada.");
   if (!response.ok) {
     throw new Error(payload?.error || "No se pudieron cargar los catalogos");
   }
@@ -501,6 +546,7 @@ function llenarListasIndividuales() {
 }
 
 async function processExcelFile() {
+  const epoch = sessionEpoch;
   try {
     processBtn.disabled = true;
     await ensureCatalogsLoaded();
@@ -512,10 +558,12 @@ async function processExcelFile() {
     }
 
     setStatus("Leyendo Excel de carga masiva...", "muted-status");
-    resultsEl.innerHTML = "";
+    window.ttcFichas.release(resultsEl);
     summaryEl.innerHTML = "";
+    document.getElementById("downloadAllBtn").hidden = true;
 
     const buffer = await file.arrayBuffer();
+    if (epoch !== sessionEpoch) return;
     const workbook = XLSX.read(buffer, { type: "array" });
     const firstSheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
@@ -531,31 +579,39 @@ async function processExcelFile() {
       return out;
     });
 
+    let canceladas = 0;
+    let incompletas = 0;
     const usableRows = rows.filter(row => {
+      const estatus = normalizeHeader(row["ESTATUS"] || "");
+      if (estatus === "CANCELADA" || estatus === "CANCELADO") { canceladas++; return false; }
       const operador = String(row["OPERADOR"] || "").trim();
       const unidad = String(row["UNIDAD"] || row["TRACTOR"] || "").trim();
-      return operador !== "" && unidad !== "";
+      if (!operador || !unidad) { incompletas++; return false; }
+      return true;
     });
 
     const cards = usableRows.map(buildCardData);
-    renderGroupedCardsByClient(cards, resultsEl);
+    await renderGroupedCardsByClient(cards, resultsEl);
+    if (epoch !== sessionEpoch) return;
+    document.getElementById("downloadAllBtn").hidden = cards.length === 0;
 
-    const ignoradas = rows.length - usableRows.length;
 
     setStatus(`Se procesaron ${cards.length} filas.`, "ok");
     summaryEl.innerHTML =
       `Fichas generadas: <strong>${cards.length}</strong> · ` +
-      `Filas ignoradas: <strong>${ignoradas}</strong> · ` +
+      `Canceladas omitidas: <strong>${canceladas}</strong> · ` +
+      `Sin operador o unidad: <strong>${incompletas}</strong> · ` +
       `Clientes detectados: <strong>${new Set(cards.map(c => c.cliente)).size}</strong>`;
   } catch (error) {
     console.error(error);
-    setStatus(`Error procesando el Excel: ${error.message}`, "error");
+    if (epoch === sessionEpoch) setStatus(`Error procesando el Excel: ${error.message}`, "error");
   } finally {
     processBtn.disabled = false;
   }
 }
 
 async function generarFichaIndividual() {
+  const epoch = sessionEpoch;
   try {
     generarIndividualBtn.disabled = true;
     await ensureCatalogsLoaded();
@@ -569,7 +625,7 @@ async function generarFichaIndividual() {
       return;
     }
 
-    if (!operadorSeleccionadoValido) {
+    if (!state.operadores.has(normalizeKey(rawOperator)) && !state.operadores.has(normalizeKey(stripPrefix(rawOperator)))) {
       alert("Selecciona un operador válido de la lista.");
       return;
     }
@@ -583,12 +639,13 @@ async function generarFichaIndividual() {
     };
 
     const card = buildCardData(row);
-    renderCards([card], individualResultEl);
+    await renderCards([card], individualResultEl);
+    if (epoch !== sessionEpoch) return;
 
     setStatus("Ficha individual generada.", "ok");
   } catch (error) {
     console.error(error);
-    setStatus(`Error generando ficha individual: ${error.message}`, "error");
+    if (epoch === sessionEpoch) setStatus(`Error generando ficha individual: ${error.message}`, "error");
   } finally {
     generarIndividualBtn.disabled = false;
   }
@@ -629,7 +686,7 @@ function buildCardData(row) {
   const operatorPhoto =
     isDirectImageUrl(operador?.imagen)
       ? operador.imagen
-      : localOperatorPhotos[normalizeKey(nombreBonito)] || "img/1.png";
+      : "/assets/brand/sin-foto.svg";
 
   const truckBrand = normalizeKey(tractorMatch?.marca || "");
   const marcaMatch = state.marcas.get(truckBrand) || null;
@@ -673,38 +730,15 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function renderGroupedCardsByClient(cards, targetEl) {
-  const grupos = new Map();
-
-  for (const card of cards) {
-    const cliente = card.cliente || "Sin cliente";
-    if (!grupos.has(cliente)) {
-      grupos.set(cliente, []);
-    }
-    grupos.get(cliente).push(card);
-  }
-
-  const clientesOrdenados = Array.from(grupos.keys()).sort((a, b) => a.localeCompare(b, "es"));
-
-  targetEl.innerHTML = clientesOrdenados.map(cliente => {
-    const cardsCliente = grupos.get(cliente);
-
-    return `
-      <section class="cliente-group">
-        <div class="cliente-header">${escapeHtml(cliente)}</div>
-        <div class="results">
-          ${cardsCliente.map(card => renderSingleCard(card)).join("")}
-        </div>
-      </section>
-    `;
-  }).join("");
+async function renderGroupedCardsByClient(cards, targetEl) {
+  return window.ttcFichas.renderGrouped(cards, targetEl, renderCardMarkup);
 }
 
-function renderCards(cards, targetEl) {
-  targetEl.innerHTML = cards.map(card => renderSingleCard(card)).join("");
+async function renderCards(cards, targetEl) {
+  return window.ttcFichas.render(cards, targetEl, renderCardMarkup);
 }
 
-function renderSingleCard(card) {
+function renderCardMarkup(card) {
   return `
     <div class="card-shell">
       <div class="card-scale-wrap">

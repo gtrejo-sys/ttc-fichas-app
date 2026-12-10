@@ -1,0 +1,459 @@
+@font-face {
+  font-family: "TTC Card";
+  src: url("assets/fonts/Arimo.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: block;
+}
+body {
+  background: #23272a;
+  color: #e7edf2;
+}
+[hidden] {
+  display: none !important;
+}
+button {
+  background: #315e77;
+  border: 1px solid #6599b8;
+  border-radius: 5px;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #86d5ff;
+  outline-offset: 3px;
+}
+.login-screen {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 25% 0, #244451, #191d20 70%);
+}
+.login-card {
+  width: min(100%, 410px);
+  padding: 36px 28px;
+  text-align: center;
+  background: #252c31;
+  border: 1px solid #46535c;
+  border-radius: 10px;
+}
+.login-logo {
+  display: block;
+  width: 140px;
+  height: 100px;
+  object-fit: contain;
+  margin: 0 auto 22px;
+}
+.login-card h1 {
+  font-size: 25px;
+  margin: 0 0 12px;
+}
+.login-card p {
+  color: #b8c7d1;
+}
+.login-card button {
+  margin-top: 16px;
+  width: 100%;
+  padding: 13px;
+}
+#loginStatus {
+  font-size: 14px;
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+.app {
+  width: 100%;
+  margin: 0;
+  min-height: 100dvh;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+.sidebar {
+  background: #191d20;
+  border-right: 1px solid #485158;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #eef3f6;
+}
+.app-brand img {
+  width: 47px;
+  height: 46px;
+  object-fit: contain;
+}
+.app-brand strong {
+  font-size: 13px;
+}
+.app-brand small {
+  display: block;
+  font-size: 11px;
+  color: #a6bac7;
+  margin-top: 4px;
+}
+.main-menu {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+.menu-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  padding: 12px 13px;
+  color: #d5e1e9;
+  font-size: 14px;
+}
+.menu-btn.active {
+  background: #303940;
+  color: #a1dbff;
+  border: 0;
+  box-shadow: inset 3px 0 #70c7f3;
+}
+.account-menu {
+  margin-top: auto;
+  border-top: 1px solid #465159;
+  padding: 17px 6px 0;
+  display: grid;
+  gap: 12px;
+}
+.account-menu span {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  color: #b6cbd8;
+}
+.account-menu button {
+  text-align: left;
+  background: transparent;
+  border-color: #465159;
+  font-size: 13px;
+}
+.workspace {
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 26px;
+  border-bottom: 1px solid #465159;
+  background: #23272a;
+}
+.app-title {
+  color: #adc3d2;
+  font-size: 12px;
+}
+.topbar h1 {
+  font-size: 23px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 4px 0 0;
+}
+.workspace-status {
+  padding: 0 26px;
+  margin: 15px 0;
+  font-size: 14px;
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+.workspace-content {
+  padding: 10px 26px 30px;
+  min-width: 0;
+}
+#mobileMenuBtn {
+  display: none;
+}
+.welcome h2 {
+  font-size: 26px;
+  margin: 10px 0;
+}
+.welcome p {
+  color: #b6c5cf;
+}
+.home-tools {
+  display: grid;
+  gap: 13px;
+  margin-top: 28px;
+}
+.home-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px 20px;
+  text-align: left;
+  padding: 24px;
+  background: #2e3338;
+  border: 1px solid #515b63;
+  color: #ecf4f8;
+  border-radius: 6px;
+}
+.home-tool strong {
+  font-size: 17px;
+}
+.home-tool span {
+  grid-row: 2;
+  color: #b6c6d2;
+  font-size: 14px;
+  font-weight: 400;
+}
+.home-tool em {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: center;
+  font-style: normal;
+  color: #97d9ff;
+  font-size: 13px;
+}
+.panel,
+.disponibilidad-panel,
+.disponibilidad-resultado {
+  background: #2c3237;
+  border: 1px solid #505c64;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.field {
+  flex: 1;
+  min-width: 190px;
+}
+input[list],
+input[type="file"] {
+  width: 100%;
+  min-width: 0;
+}
+input[list] {
+  font-size: 16px;
+}
+label {
+  font-size: 12px;
+}
+.cliente-header {
+  border-left: 3px solid #78bee8;
+  background: #2d343a;
+  border-radius: 5px;
+  font-size: 17px;
+}
+.results {
+  gap: 24px;
+}
+#summary {
+  margin: 12px 0 18px;
+  line-height: 1.8;
+}
+#downloadAllBtn {
+  margin-bottom: 22px;
+}
+.disponibilidad-photo-choice {
+  border-color: #596c7a;
+  background: #26313b;
+}
+.disponibilidad-photo-choice.active {
+  border-color: #80caff;
+  background: #284353;
+}
+.disponibilidad-row input:focus {
+  outline-color: #80caff;
+}
+.ficha-output {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ficha-output img.ficha-preview {
+  display: block;
+  width: min(100%, 1020px);
+  height: auto;
+  margin: auto;
+  border-radius: 22px;
+}
+.ficha-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.ficha-note {
+  font-size: 13px;
+  text-align: center;
+  color: #d8c89d;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ficha-render-status {
+  padding: 25px;
+  text-align: center;
+  background: #2d343a;
+  border: 1px solid #4c5963;
+  border-radius: 7px;
+  color: #bad1e1;
+}
+.ficha-error {
+  color: #ffb1b1;
+}
+.ficha-stage {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  width: 1024px;
+  pointer-events: none;
+  z-index: -1;
+}
+.ficha-stage .card-scale-wrap {
+  width: 1024px;
+}
+.ficha-stage .card {
+  width: 1024px;
+  height: 576px;
+  aspect-ratio: auto;
+  font-family: "TTC Card", Arial, sans-serif;
+}
+.ficha-stage .nombre {
+  font-size: 34px;
+}
+.ficha-stage .hero-line {
+  font-size: 17px;
+}
+.ficha-stage .block-title {
+  font-size: 14px;
+}
+.ficha-stage .linea {
+  font-size: 16px;
+}
+.ficha-stage .hero-info,
+.ficha-stage .hero-truck,
+.ficha-stage .block {
+  min-height: 0;
+}
+.ficha-stage .hero-info {
+  overflow: hidden;
+}
+.ficha-stage .nombre,
+.ficha-stage .hero-line,
+.ficha-stage .linea {
+  overflow-wrap: anywhere;
+}
+.ficha-stage .hero-lines {
+  gap: 9px;
+}
+.ficha-stage .block-title {
+  margin-bottom: 14px;
+}
+.ficha-stage .linea {
+  margin: 10px 0;
+}
+.ficha-stage .logo-empresa {
+  max-height: 64%;
+  max-width: 72%;
+}
+.ficha-zoom {
+  width: min(96vw, 1100px);
+  max-height: 95dvh;
+  background: #20282e;
+  color: #e7eff6;
+  border: 1px solid #637c8d;
+  padding: 15px;
+  border-radius: 10px;
+}
+.ficha-zoom::backdrop {
+  background: #000b;
+}
+.ficha-zoom img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+.zoom-image-wrap {
+  overflow: auto;
+}
+.ficha-zoom .zoom-image-wrap img {
+  min-width: 850px;
+}
+@media (max-width: 760px) {
+  .app {
+    padding: 0;
+    grid-template-columns: 1fr;
+    min-height: 100dvh;
+  }
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #485158;
+    padding: 12px 15px;
+    gap: 14px;
+  }
+  .app-brand img {
+    width: 42px;
+    height: 39px;
+  }
+  .main-menu {
+    display: none;
+  }
+  .account-menu {
+    display: none;
+  }
+  .sidebar.is-open .main-menu,
+  .sidebar.is-open .account-menu {
+    display: grid;
+  }
+  .account-menu {
+    margin-top: 0;
+  }
+  .topbar {
+    padding: 14px 16px;
+  }
+  .topbar h1 {
+    font-size: 21px;
+  }
+  .workspace-status {
+    padding: 0 16px;
+  }
+  .workspace-content {
+    padding: 5px 14px 24px;
+  }
+  #mobileMenuBtn {
+    display: block;
+  }
+  .panel {
+    padding: 14px;
+    gap: 14px;
+  }
+  .field {
+    min-width: 100%;
+  }
+  .home-tool {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .home-tool em {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 8px;
+  }
+  .home-tool span {
+    grid-row: 2;
+  }
+  .ficha-actions button {
+    min-height: 42px;
+  }
+  .disponibilidad-panel h2 {
+    font-size: 23px;
+  }
+  .ficha-zoom {
+    padding: 10px;
+  }
+  .ficha-stage .field {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

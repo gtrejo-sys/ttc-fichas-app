@@ -448,21 +448,6 @@ input[readonly] {
     padding: 10px 12px;
   }
 
-  .card {
-    border-radius: 18px;
-  }
-
-  .hero-info,
-  .hero-truck,
-  .block,
-  .logo-box,
-  .foto-frame {
-    border-radius: 12px;
-  }
-
-  .foto {
-    border-radius: 10px;
-  }
 }
 /* ===== PROGRAMA: ANUNCIOS DE DISPONIBILIDAD ===== */
 .disponibilidad-panel,

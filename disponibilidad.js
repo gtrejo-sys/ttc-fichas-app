@@ -27,6 +27,17 @@
   let generated = false;
   let catalogLoading = false;
   let loadedPhotoUrls = [];
+  let authVersion = 0;
+  window.addEventListener("ttc:signout", () => {
+    authVersion++;
+    loadedPhotoUrls.forEach(url => URL.revokeObjectURL(url)); loadedPhotoUrls = [];
+    photos = [DEFAULT_PHOTO]; selectedPhoto = DEFAULT_PHOTO;
+    generated = false; ui.result.hidden = true; ui.generate.disabled = false;
+    ui.canvas.width = 1122; ui.canvas.height = 1402;
+    ui.rows.replaceChildren(); addInput(); renderPhotoCatalog();
+    ui.catalogStatus.textContent = "Inicia sesión para cargar el catálogo.";
+    ui.status.textContent = "";
+  });
 
   function status(message, kind = "") { ui.status.textContent = message; ui.status.className = kind; }
   function invalidatePreview() { generated = false; ui.result.hidden = true; }
@@ -87,6 +98,9 @@
     if (catalogLoading) return;
     const user = window.ttcAuth?.auth?.currentUser;
     if (!user) { ui.catalogStatus.textContent = "Catalogo predeterminado. Inicia sesion para cargar las demas fotografias."; return; }
+    const version = authVersion;
+    const previousUrls = loadedPhotoUrls;
+    loadedPhotoUrls = [];
     catalogLoading = true;
     ui.catalogStatus.textContent = "Actualizando catalogo autorizado...";
     try {
@@ -96,6 +110,7 @@
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const payload = await response.json();
+      if (version !== authVersion) return;
       const candidates = (Array.isArray(payload.photos) ? payload.photos : []).slice(0, 30);
       const next = [];
       const failedPhotos = [];
@@ -115,6 +130,7 @@
               throw new Error(details.error || "HTTP "+imageResponse.status);
             }
             const blob = await imageResponse.blob();
+            if (version !== authVersion) return;
             const imageUrl = URL.createObjectURL(blob);
             try { await loadImage(imageUrl); }
             catch (error) { URL.revokeObjectURL(imageUrl); throw error; }
@@ -130,6 +146,7 @@
         if (src) next.push({id: String(candidate.id), title: String(candidate.title || "Foto TTC"), src, isDefault: !!candidate.isDefault});
       }
       photos = next;
+      previousUrls.forEach(url => URL.revokeObjectURL(url));
       selectedPhoto = photos.find(p=>p.isDefault) || photos[0] || null;
       renderPhotoCatalog();
       invalidatePreview();
@@ -141,6 +158,8 @@
         ui.catalogStatus.textContent += ` No se pudieron cargar ${failedPhotos.length} foto(s). ${failedPhotos.join("; ")}`;
       }
     } catch(error) {
+      if (version !== authVersion) return;
+      previousUrls.forEach(url => URL.revokeObjectURL(url));
       console.warn("No se pudo actualizar el catalogo de disponibilidad", error);
       ui.catalogStatus.textContent = "No se pudo consultar Google Sheets. Puedes usar la foto predeterminada.";
       photos = [DEFAULT_PHOTO]; selectedPhoto = DEFAULT_PHOTO; renderPhotoCatalog(); ui.generate.disabled = false;
@@ -215,12 +234,13 @@
       centerX - width / 2, centerY - height / 2, width, height);
   }
 
-  async function drawPoster(locations) {
+  async function drawPoster(locations, version) {
     const [photo, logo] = await Promise.all([
       loadImage(selectedPhoto.src),
       loadImage(DEFAULT_LOGO),
     ]);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (version !== authVersion) throw new Error("Sesión finalizada.");
 
     const W = 1122;
     const H = 1402 + (locations.length - 2) * 112;
@@ -337,6 +357,7 @@
 
 
   ui.generate.addEventListener("click", async () => {
+    const version = authVersion;
     const locations = getLocations();
     if (!selectedPhoto) { status("No hay una fotografia autorizada para generar el anuncio.", "error"); return; }
     if (!locations.length) {
@@ -346,7 +367,7 @@
     ui.generate.disabled = true;
     status("Generando anuncio...");
     try {
-      await drawPoster(locations);
+      await drawPoster(locations, version);
       generated = true; ui.result.hidden = false;
       status(`${locations.length} ubicacion(es). Anuncio listo para descargar.`,"ok");
       ui.result.scrollIntoView({behavior:"smooth",block:"start"});

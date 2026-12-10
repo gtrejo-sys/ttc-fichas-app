@@ -1,5 +1,6 @@
 const admin = require("firebase-admin");
 const { google } = require("googleapis");
+const { readDriveImage, parseDriveId } = require("../lib/drive-images");
 
 const SHEET_NAMES = ["TRACTORES", "REMOLQUES", "LICENCIAS", "MARCAS"];
 const DEFAULT_ALLOWED_DOMAINS = ["transportesttc.com.mx", "kananlogistic.com.mx"];
@@ -121,8 +122,19 @@ async function readCatalogSheets() {
   return output;
 }
 
+function imageIsInCatalog(sheets, fileId) {
+  for (const name of ["LICENCIAS", "MARCAS"]) {
+    const matrix = sheets[name] || [];
+    const headers = (matrix[0] || []).map(value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase());
+    const columns = headers.map((header,index) => /^(IMAGEN|FOTO)$/.test(header) ? index : -1).filter(index => index >= 0);
+    if (matrix.slice(1).some(row => columns.some(index => parseDriveId(row[index]) === fileId))) return true;
+  }
+  return false;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Vary", "Authorization");
 
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -134,6 +146,17 @@ module.exports = async function handler(req, res) {
     await verifyAuthorizedUser(req);
 
     const sheets = await readCatalogSheets();
+    const imageId = String(req.query?.imageId || "");
+    if (imageId) {
+      if (!/^[a-zA-Z0-9_-]{10,}$/.test(imageId) || !imageIsInCatalog(sheets, imageId)) return res.status(404).json({error:"Fotografía no autorizada"});
+      const email = process.env.GOOGLE_CLIENT_EMAIL || process.env.FIREBASE_CLIENT_EMAIL;
+      const key = privateKeyFromEnv(process.env.GOOGLE_PRIVATE_KEY || process.env.FIREBASE_PRIVATE_KEY);
+      const auth = new google.auth.JWT({email,key,scopes:["https://www.googleapis.com/auth/drive.readonly"]});
+      const {mimeType,bytes} = await readDriveImage(auth,imageId);
+      res.setHeader("Content-Type",mimeType);
+      res.setHeader("X-Content-Type-Options","nosniff");
+      return res.status(200).send(bytes);
+    }
     return res.status(200).json({ sheets });
   } catch (error) {
     const statusCode = error.statusCode || 500;

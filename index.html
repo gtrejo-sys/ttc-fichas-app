@@ -5,53 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TTC | Herramientas</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="platform.css" />
 </head>
 
 <body>
 
-  <!-- 🔐 LOGIN -->
-  <div id="loginScreen" style="display:flex;min-height:100vh;align-items:center;justify-content:center;background:#0b1220;">
-    <div style="background:#111827;padding:32px;border-radius:16px;text-align:center;max-width:420px;width:90%;color:white;">
-      <h2 style="margin-top:0;">Herramientas TTC</h2>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <img class="login-logo" src="assets/brand/logo-ttc.png" alt="Transportes Temperaturas Controladas" />
+      <h1>Herramientas TTC</h1>
       <p>Inicia sesión para continuar</p>
-      <button id="googleLoginBtn" style="padding:12px 18px;border:none;border-radius:10px;background:#e10600;color:white;cursor:pointer;">
-        Continuar con Google
-      </button>
-      <p id="loginStatus" style="margin-top:14px;color:#cfcfcf;"></p>
+      <button id="googleLoginBtn" type="button">Continuar con Google</button>
+      <p id="loginStatus" role="status" aria-live="polite"></p>
     </div>
   </div>
 
-  <!-- 🚀 APP -->
   <div class="app" id="mainApp" style="display:none;">
-
-    <div class="topbar">
-      <h1>Herramientas TTC</h1>
-      <p id="status">Listo.</p>
-    </div>
-
-    <div class="main-menu">
-      <button id="btnVistaIndividual" class="menu-btn">Ficha individual</button>
-      <button id="btnVistaMasiva" class="menu-btn">Carga masiva</button>
-      <button id="btnVistaDisponibilidad" class="menu-btn">Disponibilidad</button>
-    </div>
+    <aside class="sidebar" id="sidebar">
+      <a class="app-brand" href="#inicio" aria-label="Herramientas TTC, inicio">
+        <img src="assets/brand/logo-ttc.png" alt="TTC" />
+        <span><strong>Herramientas TTC</strong><small>Temperaturas controladas</small></span>
+      </a>
+      <nav class="main-menu" aria-label="Herramientas">
+        <button id="btnVistaInicio" class="menu-btn active" type="button">Inicio</button>
+        <button id="btnVistaIndividual" class="menu-btn" type="button">Ficha individual</button>
+        <button id="btnVistaMasiva" class="menu-btn" type="button">Carga masiva</button>
+        <button id="btnVistaDisponibilidad" class="menu-btn" type="button">Disponibilidad</button>
+      </nav>
+      <div class="account-menu"><span id="userEmail"></span><button id="logoutBtn" type="button">Cerrar sesión</button></div>
+    </aside>
+    <main class="workspace">
+      <header class="topbar"><div><span class="app-title">Herramientas TTC</span><h1 id="viewTitle">Inicio</h1></div><button id="mobileMenuBtn" type="button" aria-controls="sidebar" aria-expanded="false">Menú</button></header>
+      <p id="status" class="workspace-status" role="status" aria-live="polite">Listo.</p>
+      <div class="workspace-content">
+      <section id="vistaInicio" class="view active" aria-label="Inicio">
+        <div class="welcome"><h2>Herramientas de operación</h2><p>Selecciona una herramienta para comenzar.</p></div>
+        <div class="home-tools">
+          <button class="home-tool" data-view="individual" type="button"><strong>Ficha individual</strong><span>Prepara la información de operador, tractor y remolque.</span><em>Crear ficha →</em></button>
+          <button class="home-tool" data-view="masiva" type="button"><strong>Carga masiva</strong><span>Genera fichas desde Excel, agrupadas por cliente.</span><em>Cargar archivo →</em></button>
+          <button class="home-tool" data-view="disponibilidad" type="button"><strong>Disponibilidad</strong><span>Prepara anuncios con fotografías autorizadas y ubicaciones.</span><em>Preparar anuncio →</em></button>
+        </div>
+      </section>
 
     <!-- INDIVIDUAL -->
     <section id="vistaIndividual" class="view">
       <div class="panel">
         <div class="field">
-          <label>Operador</label>
+          <label for="operadorInput">Operador</label>
           <input id="operadorInput" list="operadoresList" placeholder="Buscar operador" />
           <datalist id="operadoresList"></datalist>
         </div>
 
         <div class="field">
-          <label>Tractor</label>
+          <label for="tractorInput">Tractor</label>
           <input id="tractorInput" list="tractoresList" placeholder="Buscar tractor" />
           <datalist id="tractoresList"></datalist>
         </div>
 
         <div class="field">
-          <label>Remolque</label>
+          <label for="remolqueInput">Remolque</label>
           <input id="remolqueInput" list="remolquesList" placeholder="Buscar remolque" />
           <datalist id="remolquesList"></datalist>
         </div>
@@ -69,7 +81,8 @@
         <button id="processBtn">Procesar Excel</button>
       </div>
 
-      <div id="summary"></div>
+      <div id="summary" role="status" aria-live="polite"></div>
+      <button id="downloadAllBtn" type="button" hidden>Descargar todas (ZIP)</button>
       <div id="results"></div>
     </section>
 
@@ -103,10 +116,12 @@
       </div>
     </section>
 
+      </div>
+    </main>
   </div>
 
   <!-- 📦 XLSX -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="vendor/xlsx-0.20.3.min.js"></script>
 
   <!-- 🔥 FIREBASE BASE -->
   <script type="module">
@@ -149,6 +164,9 @@
   </script>
 
   <!-- 🧠 TU SCRIPT -->
+  <script src="vendor/html-to-image-1.11.13.js"></script>
+  <script src="vendor/fflate-0.8.4.js"></script>
+  <script src="fichas.js"></script>
   <script src="script.js"></script>
   <script src="disponibilidad.js"></script>
 
