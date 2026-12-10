@@ -7,7 +7,7 @@
   let sequence = 0;
   let epoch = 0;
   const WIDTH = 1024;
-  const HEIGHT = 576;
+  const HEIGHT = 448;
   const PLACEHOLDER = "/assets/brand/sin-foto.svg";
 
   function driveId(value) {

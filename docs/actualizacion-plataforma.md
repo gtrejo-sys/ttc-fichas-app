@@ -5,7 +5,7 @@ La plataforma usa un menú grafito con navegación lateral, logo oficial TTC en 
 ## Fichas
 
 - `renderCardMarkup` conserva los campos y la composición HTML original.
-- `fichas.js` prepara esa composición a 1024 × 576, incorpora las fotografías y la tipografía, y genera el PNG a 2048 × 1152. La vista previa y el archivo descargado usan el mismo Blob, sin volver a distribuir texto según la pantalla.
+- `fichas.js` prepara esa composición a 1024 × 448, incorpora las fotografías y la tipografía, y genera el PNG a 2048 × 896. La altura compacta elimina el espacio vacío inferior y el logo usa un recuadro mayor con `object-fit: contain` para conservar sus proporciones. La vista previa y el archivo descargado usan el mismo Blob, sin volver a distribuir texto según la pantalla.
 - Descargar PNG, Compartir y Ampliar están fuera de la imagen. Compartir usa el diálogo nativo cuando admite archivos; en otros navegadores copia el PNG al portapapeles o lo descarga y explica cómo adjuntarlo.
 - La carga masiva permite descargar las fichas generadas en ZIP, con nombres únicos.
 - El remolque sigue siendo opcional.
