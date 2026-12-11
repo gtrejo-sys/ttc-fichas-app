@@ -5,7 +5,7 @@
 - Los renglones de disponibilidad se muestran desde HTML, aun si JavaScript no carga.
 - El catalogo lo controla la pestaña `DISPONIBILIDAD_FOTOS` del mismo Google Sheets usado por las fichas.
 - Sin carga libre de imagenes para los usuarios; solo opciones activas.
-- La foto y los iconos predeterminados van incorporados a `disponibilidad.js`, no requieren subir subcarpetas.
+- El logo va incorporado a `disponibilidad.js`. La foto predeterminada está en `assets/disponibilidad/principal-2026-12-11.png` y se publica junto con la aplicación.
 - Fichas individuales, carga masiva y API `/api/catalogos` quedan intactas.
 
 ## Google Sheets
