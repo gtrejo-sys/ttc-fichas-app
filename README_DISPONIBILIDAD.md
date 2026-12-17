@@ -44,4 +44,3 @@ No hace falta actualizar `script.js`, `style.css` ni `api/catalogos.js`.
 ## Seguridad
 
 El nuevo endpoint `/api/disponibilidad` valida Firebase y los dominios autorizados de TTC y Kanan. Para servir una foto de Drive comprueba que el ID se encuentre en una fila activa del catalogo. No acepta URLs arbitrarias; no cambia la seguridad existente del programa de fichas.
-

@@ -415,4 +415,3 @@
   document.getElementById("btnVistaDisponibilidad")?.addEventListener("click", loadCatalog);
   if (document.getElementById("vistaDisponibilidad")?.classList.contains("active")) loadCatalog();
 })();
-

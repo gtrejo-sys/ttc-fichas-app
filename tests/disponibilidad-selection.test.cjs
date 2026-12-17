@@ -125,4 +125,3 @@ test('a pending catalog response cannot restore photos after signout', async () 
   assert.equal(app.buttons().length, 0);
   assert.equal(app.element('generarDisponibilidadBtn').disabled, true);
 });
-
