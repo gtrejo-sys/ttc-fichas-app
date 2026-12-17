@@ -221,18 +221,13 @@
     return size;
   }
 
-  function drawCover(ctx, image, x, y, w, h) {
-    const sourceAspect = image.width / image.height;
-    const frameAspect = w / h;
-    let sx = 0, sy = 0, sw = image.width, sh = image.height;
-    if (sourceAspect > frameAspect) {
-      sw = image.height * frameAspect;
-      sx = (image.width - sw) / 2;
-    } else {
-      sh = image.width / frameAspect;
-      sy = (image.height - sh) / 2;
-    }
-    ctx.drawImage(image, sx, sy, sw, sh, x, y, w, h);
+  function drawContain(ctx, image, x, y, w, h) {
+    const scale = Math.min(w / image.width, h / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    ctx.fillStyle = "#0b1324";
+    ctx.fillRect(x, y, w, h);
+    ctx.drawImage(image, x + (w - width) / 2, y + (h - height) / 2, width, height);
   }
 
   function loadImage(src) {
@@ -318,7 +313,7 @@
     ctx.save();
     roundedRect(ctx, 35, 302, 1051, 604, 25);
     ctx.clip();
-    drawCover(ctx, photo, 35, 302, 1051, 604);
+    drawContain(ctx, photo, 35, 302, 1051, 604);
     ctx.restore();
     roundedRect(ctx, 35, 302, 1051, 604, 25);
     ctx.strokeStyle = "rgba(219,230,245,.7)";
