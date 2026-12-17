@@ -12,6 +12,9 @@ function gallery(options = {}) {
     append(...children) { this.children.push(...children); }
     addEventListener(event, listener) { (this.listeners[event] ??= []).push(listener); }
     setAttribute(name, value) { this.attributes[name] = value; }
+    removeAttribute(name) { delete this.attributes[name]; if (name === 'src') delete this.src; }
+    scrollIntoView() {}
+    focus() { this.focused = true; }
     async emit(event) { for (const listener of this.listeners[event] ?? []) await listener(); }
   }
   const elements = new Map();
@@ -62,10 +65,14 @@ test('starts empty; random selection can reach every active photo and ignores th
   const app = gallery({photos});
   assert.equal(app.buttons().length, 0);
   assert.equal(app.element('generarDisponibilidadBtn').disabled, true);
+  assert.equal(app.element('disponibilidadFotoPreview').hidden, true);
   for (const [random, expected] of [[0, 'First'], [0.5, 'Second'], [0.999, 'Last']]) {
     app.setRandom(random);
     await app.open();
     assert.equal(app.selected(), expected);
+    assert.equal(app.element('disponibilidadFotoPreview').alt, expected);
+    assert.equal(app.element('disponibilidadFotoNombre').textContent, expected);
+    assert.equal(app.element('disponibilidadFotoPreview').hidden, false);
     assert.equal(app.buttons().length, 3);
     assert.equal(app.element('generarDisponibilidadBtn').disabled, false);
   }
@@ -76,6 +83,8 @@ test('manual selection remains available after the random initial choice', async
   await app.open();
   await app.buttons()[1].emit('click');
   assert.equal(app.selected(), 'Second');
+  assert.equal(app.element('disponibilidadFotoPreview').src, '/assets/disponibilidad/second.jpg');
+  assert.equal(app.buttons()[1].focused, true);
   assert.equal(app.buttons().filter(b => b.attributes['aria-pressed'] === 'true').length, 1);
 });
 
@@ -84,6 +93,8 @@ test('empty catalog and initial network failure never introduce a fixed fallback
   await app.open();
   assert.equal(app.buttons().length, 0);
   assert.equal(app.element('generarDisponibilidadBtn').disabled, true);
+  assert.equal(app.element('disponibilidadFotoPreview').hidden, true);
+  assert.equal(app.element('disponibilidadFotoPreview').src, undefined);
   app.offline();
   await app.open();
   assert.equal(app.buttons().length, 0);

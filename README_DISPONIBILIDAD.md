@@ -6,6 +6,7 @@
 - El catalogo lo controla la pestaña `DISPONIBILIDAD_FOTOS` del mismo Google Sheets usado por las fichas.
 - Sin carga libre de imagenes para los usuarios; solo opciones activas.
 - Al abrir Disponibilidad se selecciona al azar una fotografía activa y cargada correctamente. Después se puede seleccionar otra manualmente.
+- El selector muestra una vista grande a la izquierda y miniaturas desplazables en una columna a la derecha. Al elegir una miniatura se actualizan la vista grande y la foto utilizada en el anuncio.
 - No hay fotografía predeterminada. La foto local `assets/disponibilidad/principal-2026-12-11.png` participa como una opción más si `builtin:principal` está activo en el catálogo.
 - Fichas individuales, carga masiva y API `/api/catalogos` quedan intactas.
 

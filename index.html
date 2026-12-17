@@ -93,7 +93,18 @@
         <p>Al abrir se selecciona una fotografía al azar. Puedes elegir otra, escribir las ubicaciones y generar tu anuncio.</p>
 
         <h3>1. Fotografía</h3>
-        <div id="disponibilidadCatalogo" class="disponibilidad-catalogo" aria-label="Catálogo de fotografías"></div>
+        <div class="disponibilidad-selector">
+          <figure class="disponibilidad-preview">
+            <div class="disponibilidad-preview-frame">
+              <img id="disponibilidadFotoPreview" alt="" hidden />
+              <p id="disponibilidadFotoVacia">Abre el catálogo para ver las fotografías.</p>
+            </div>
+            <figcaption id="disponibilidadFotoNombre" aria-live="polite"></figcaption>
+          </figure>
+          <div class="disponibilidad-thumbnails">
+            <div id="disponibilidadCatalogo" class="disponibilidad-catalogo" aria-label="Seleccionar fotografía"></div>
+          </div>
+        </div>
         <p id="disponibilidadCatalogStatus" class="disponibilidad-hint" role="status">Cargando catálogo de fotografías autorizadas...</p>
         <p class="disponibilidad-hint">Las fotografías son administradas por TTC desde Google Sheets.</p>
 

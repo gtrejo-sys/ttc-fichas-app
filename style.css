@@ -478,6 +478,20 @@ input[readonly] {
 .disponibilidad-photo-choice.active { border-color: #ef4444; background: #171e32; }
 .disponibilidad-photo-choice img { width: 100%; height: 100px; object-fit: cover; border-radius: 7px; }
 .disponibilidad-photo-choice span { padding: 0 3px 3px; }
+.disponibilidad-selector { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 12px; max-width: 760px; align-items: stretch; }
+.disponibilidad-preview { margin: 0; min-width: 0; }
+.disponibilidad-preview-frame { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #0b1427; }
+.disponibilidad-preview-frame img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.disponibilidad-preview-frame img[hidden], .disponibilidad-preview-frame p[hidden] { display: none; }
+.disponibilidad-preview-frame p { padding: 16px; margin: 0; text-align: center; color: #c8d0df; }
+.disponibilidad-preview figcaption { min-height: 24px; padding-top: 6px; font-size: 14px; line-height: 1.4; }
+.disponibilidad-thumbnails { position: relative; min-height: 0; }
+.disponibilidad-selector .disponibilidad-catalogo { position: absolute; inset: 0; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 5px 2px 2px; }
+.disponibilidad-selector .disponibilidad-photo-choice { position: relative; display: block; flex: 0 0 auto; width: 100%; aspect-ratio: 1; padding: 3px; border-radius: 12px; }
+.disponibilidad-selector .disponibilidad-photo-choice img { display: block; width: 100%; height: 100%; border-radius: 8px; object-fit: cover; }
+.disponibilidad-selector .disponibilidad-photo-choice:focus-visible { outline: 2px solid #fff; outline-offset: -1px; }
+.disponibilidad-selector .disponibilidad-photo-choice span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 560px) { .disponibilidad-selector { grid-template-columns: minmax(0, 1fr) 60px; gap: 8px; } }
 .disponibilidad-upload-label { display: block; margin-top: 15px; font-size: 13px; text-transform: none; }
 #disponibilidadFotoArchivo { display: block; max-width: 100%; margin: 7px 0; }
 .disponibilidad-hint { font-size: 13px; color: #aebbd0 !important; margin-top: 8px; }
