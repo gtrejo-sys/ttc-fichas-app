@@ -52,9 +52,10 @@ function controller({deferCatalog = false, deferImages = false} = {}) {
 test('selección genera preview automáticamente, fecha editable actualiza descarga y selección inválida la retira', async()=>{
   const c=controller();
   await c.el('btnVistaCertificados').emit('click');
+  assert.deepEqual(c.el('certRemolque').children.map(option => [option.value, option.textContent]), [['', 'Selecciona un remolque'], ['7402', '7402']]);
   c.el('certRemolque').value='7402';
   c.el('certFecha').value='2026-12-13';
-  await c.el('certRemolque').emit('input');await c.flush();
+  await c.el('certRemolque').emit('change');await c.flush();
   assert.equal(c.el('certResultado').hidden,false);
   assert.equal(c.el('certPaginas').children.length,2);
   await c.el('certDescargar').emit('click');
@@ -72,7 +73,7 @@ test('cerrar sesión descarta cargas de catálogo pendientes',async()=>{
   const opening=c.el('btnVistaCertificados').emit('click');
   await c.root.emit('ttc:signout');c.resolveCatalog([row]);await opening;
   assert.equal(c.el('certRemolque').disabled,true);
-  assert.equal(c.el('certRemolquesList').children.length,0);
+  assert.deepEqual(c.el('certRemolque').children.map(option => option.value), ['']);
 });
 
 test('cerrar sesión descarta imágenes pendientes e impide descargar un resultado anterior',async()=>{

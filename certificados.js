@@ -3,7 +3,6 @@
   const core = window.ttcCertificadosCore;
   const input = document.getElementById("certRemolque");
   const fecha = document.getElementById("certFecha");
-  const list = document.getElementById("certRemolquesList");
   const status = document.getElementById("certStatus");
   const result = document.getElementById("certResultado");
   const previews = document.getElementById("certPaginas");
@@ -11,6 +10,14 @@
   const retry = document.getElementById("certRecargar");
   let catalog = new Map(), imagesPromise, generation = 0, session = 0, loading = false, ready = false, snapshot = null, timer;
   fecha.value = core.today();
+
+  function resetOptions() {
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Selecciona un remolque";
+    input.replaceChildren(placeholder);
+    input.value = "";
+  }
 
   function invalidate() {
     generation++;
@@ -36,11 +43,12 @@
       const rows = await window.ttcCatalogos.getRemolques();
       if (currentSession !== session) return;
       catalog = new Map(rows.map(row => [String(row.economico).trim().toUpperCase(), row]));
-      list.replaceChildren();
+      resetOptions();
       for (const [key, row] of [...catalog].sort((a,b) => a[0].localeCompare(b[0], "es", {numeric:true}))) {
         const option = document.createElement("option");
         option.value = String(row.economico).trim();
-        list.append(option);
+        option.textContent = option.value;
+        input.append(option);
       }
       ready = true;
       input.disabled = false;
@@ -131,7 +139,7 @@
     invalidate();
     ready = false; loading = false; catalog.clear();
     input.value = ""; input.disabled = true;
-    list.replaceChildren();
+    resetOptions();
     fecha.value = core.today(); delete fecha.dataset.edited;
     retry.hidden = true; message("");
   });
