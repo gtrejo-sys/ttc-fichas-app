@@ -3,7 +3,7 @@
   const pickers = new Set();
   const normalize = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
 
-  function create({input, list, label}) {
+  function create({input, list, label, allowCustom = false}) {
     const wrapper = document.createElement("div");
     wrapper.className = "ttc-search-picker";
     const control = document.createElement("div");
@@ -61,6 +61,10 @@
         const text = normalize(`${option.value} ${option.label || ""}`);
         return terms.every(term => text.includes(term));
       }).sort((a,b) => (a.label || a.value).localeCompare(b.label || b.value, "es", {numeric:true}));
+      if (allowCustom && query.trim() && !rows.some(row => normalize(row.value) === normalize(query))) {
+        const value = query.trim().toUpperCase();
+        rows.push({value, label:`Usar «${value}»`});
+      }
       rows.forEach((row, index) => {
         const option = document.createElement("button");
         option.type = "button";

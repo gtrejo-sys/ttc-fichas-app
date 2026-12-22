@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="platform.css" />
   <link rel="stylesheet" href="certificados.css" />
   <link rel="stylesheet" href="buscadores.css" />
+  <link rel="stylesheet" href="cruce.css" />
 </head>
 
 <body>
@@ -34,6 +35,7 @@
         <button id="btnVistaMasiva" class="menu-btn" type="button">Carga masiva</button>
         <button id="btnVistaDisponibilidad" class="menu-btn" type="button">Disponibilidad</button>
         <button id="btnVistaCertificados" class="menu-btn" type="button">Certificados de limpieza</button>
+        <button id="btnVistaCruce" class="menu-btn" type="button">Ficha de cruce</button>
       </nav>
       <div class="account-menu"><span id="userEmail"></span><button id="logoutBtn" type="button">Cerrar sesión</button></div>
     </aside>
@@ -48,6 +50,7 @@
           <button class="home-tool" data-view="masiva" type="button"><strong>Carga masiva</strong><span>Genera fichas desde Excel, agrupadas por cliente.</span><em>Cargar archivo →</em></button>
           <button class="home-tool" data-view="disponibilidad" type="button"><strong>Disponibilidad</strong><span>Prepara anuncios con fotografías autorizadas y ubicaciones.</span><em>Preparar anuncio →</em></button>
           <button class="home-tool" data-view="certificados" type="button"><strong>Certificados de limpieza</strong><span>Llena los certificados de fumigación y limpieza con los datos del remolque.</span><em>Generar certificado →</em></button>
+          <button class="home-tool" data-view="cruce" type="button"><strong>Ficha de cruce</strong><span>Prepara los datos del chofer, tractor y caja para el cruce.</span><em>Preparar ficha →</em></button>
         </div>
       </section>
 
@@ -149,6 +152,28 @@
         <div class="certificados-output"><div id="certPaginas" role="region" aria-label="Vista previa de certificados con desplazamiento" tabindex="0"></div><div class="certificados-actions"><button id="certDescargar" type="button">Descargar PDF</button></div></div>
       </div>
     </section>
+    <section id="vistaCruce" class="view" aria-label="Ficha de cruce">
+      <div class="cruce-panel">
+        <h2>Ficha de cruce</h2>
+        <p>Selecciona operador, tractor y remolque. Puedes elegir o escribir los códigos CAAT y SCAC.</p>
+        <form id="cruceForm">
+          <div class="cruce-fields">
+            <div class="field"><label for="cruceOperador">Operador</label><input id="cruceOperador" list="cruceOperadoresList" placeholder="Buscar operador" disabled /><datalist id="cruceOperadoresList"></datalist></div>
+            <div class="field"><label for="cruceTractor">Tractor</label><input id="cruceTractor" list="cruceTractoresList" inputmode="numeric" placeholder="Buscar número económico" disabled /><datalist id="cruceTractoresList"></datalist></div>
+            <div class="field"><label for="cruceRemolque">Remolque</label><input id="cruceRemolque" list="cruceRemolquesList" inputmode="numeric" placeholder="Buscar número económico" disabled /><datalist id="cruceRemolquesList"></datalist></div>
+            <div class="field"><label for="cruceCaat">CAAT</label><input id="cruceCaat" list="cruceCaatList" value="1FIA" maxlength="20" placeholder="Elegir o escribir otro" disabled /><datalist id="cruceCaatList"><option value="1FIA"></option><option value="3LW8"></option></datalist></div>
+            <div class="field"><label for="cruceScac">SCAC</label><input id="cruceScac" list="cruceScacList" value="TTUC" maxlength="20" placeholder="Elegir o escribir otro" disabled /><datalist id="cruceScacList"><option value="TTUC"></option><option value="TEUR"></option></datalist></div>
+          </div>
+          <button id="cruceReintentar" type="button" hidden>Reintentar carga</button>
+        </form>
+        <p id="cruceStatus" role="status" aria-live="polite"></p>
+      </div>
+      <div id="cruceResultado" class="cruce-resultado" hidden>
+        <div class="cruce-actions"><h3>Vista previa</h3><div><button id="cruceCopiar" type="button" disabled>Copiar tabla</button><button id="cruceDescargar" type="button" disabled>Descargar imagen (PNG)</button></div></div>
+        <p id="cruceAvisos" role="status"></p>
+        <div class="cruce-scroll" tabindex="0" role="region" aria-label="Vista previa de ficha de cruce con desplazamiento"><table id="cruceTabla" aria-label="Datos del chofer, tractor y caja"><tbody id="cruceFilas"></tbody></table></div>
+      </div>
+    </section>
       </div>
     </main>
   </div>
@@ -206,6 +231,8 @@
   <script src="vendor/jspdf-4.2.1.umd.min.js"></script>
   <script src="certificados-core.js"></script>
   <script src="certificados.js"></script>
+  <script src="cruce-core.js"></script>
+  <script src="cruce.js"></script>
 
 </body>
 </html>

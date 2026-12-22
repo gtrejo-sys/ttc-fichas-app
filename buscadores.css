@@ -1,6 +1,6 @@
 .ttc-search-picker { position:relative; width:100%; min-width:0; }
 .ttc-search-control { display:flex; width:100%; align-items:stretch; }
-#vistaIndividual .ttc-search-control input { flex:1 1 0%; width:0; min-width:0; box-sizing:border-box; min-height:44px; padding:10px 12px; border:1px solid #aabccb; border-radius:8px 0 0 8px; background:#f4f4f4; color:#111; font:inherit; font-size:16px; }
+#vistaIndividual .ttc-search-control input, #vistaCruce .ttc-search-control input { flex:1 1 0%; width:0; min-width:0; box-sizing:border-box; min-height:44px; padding:10px 12px; border:1px solid #aabccb; border-radius:8px 0 0 8px; background:#f4f4f4; color:#111; font:inherit; font-size:16px; }
 .ttc-search-control > button { flex:0 0 44px; margin:0; padding:0; border-radius:0 8px 8px 0; font-size:20px; }
 .ttc-search-options { position:absolute; z-index:30; top:calc(100% + 4px); left:0; right:0; max-height:min(280px,38vh); overflow-y:auto; overscroll-behavior:contain; padding:4px; border:1px solid #aabccb; border-radius:8px; background:#fff; color:#23364a; box-shadow:0 6px 18px #132b4926; }
 .ttc-search-options [role="option"] { display:block; width:100%; min-height:44px; margin:0; padding:10px 12px; border:0; border-radius:4px; background:#fff; color:#23364a; text-align:left; overflow-wrap:anywhere; white-space:normal; font:inherit; font-size:16px; cursor:pointer; }

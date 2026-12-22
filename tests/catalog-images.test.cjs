@@ -29,11 +29,12 @@ function harness(options = {}) {
     sheets: () => ({
       spreadsheets: {
         values: {
-          batchGet: async () => {
+          batchGet: async (args) => {
             calls.sheets++;
+            calls.ranges = args.ranges;
             return {
               data: {
-                valueRanges: Object.entries(matrices).map(([name, values]) => ({
+                valueRanges: Object.entries(matrices).filter(([name]) => args.ranges.includes(name)).map(([name, values]) => ({
                   range: `${name}!A1:B10`,
                   values,
                 })),
@@ -134,7 +135,7 @@ function harness(options = {}) {
   }
   async function invoke(
     api = "catalogos",
-    { id, authorization = "Bearer test", method = "GET" } = {},
+    { id, catalog = "", authorization = "Bearer test", method = "GET" } = {},
   ) {
     const output = { headers: {} };
     const res = {
@@ -153,7 +154,7 @@ function harness(options = {}) {
       },
     };
     await load(`api/${api}.js`)(
-      { method, headers: { authorization }, query: { imageId: id || "" } },
+      { method, headers: { authorization }, query: { imageId: id || "", catalog } },
       res,
     );
     return output;
@@ -189,6 +190,22 @@ test("catalog response remains compatible and image proxy accepts only photo col
   assert.equal(image.headers["Content-Type"], "image/png");
   assert.equal(image.headers.Vary, "Authorization");
   assert(Buffer.isBuffer(image.body));
+});
+test("Americanos data is requested separately and requires the same verified company session", async () => {
+  for (const [options,request,status] of [[{},{authorization:""},401],[{email:"user@example.org"},{},403],[{verified:false},{},403]]) {
+    const h=harness(options);
+    assert.equal((await h.invoke("catalogos",{...request,catalog:"americanos"})).status,status);
+    assert.equal(h.calls.sheets,0);
+  }
+  const h=harness({matrices:{AMERICANOS_OPERADORES:[["NOMBRE","ANAM"],["Ejemplo","ANAM-TEST"]],AMERICANOS_TRACTORES:[["NUM_ECO"]],AMERICANOS_REMOLQUES:[["NUM_ECO"]]}});
+  const regular=await h.invoke();assert.equal(regular.body.sheets.AMERICANOS_OPERADORES,undefined);
+  const response=await h.invoke("catalogos",{catalog:"americanos"});
+  assert.equal(response.status,200);
+  assert.equal(response.headers["Cache-Control"],"no-store");
+  assert.deepEqual(Array.from(h.calls.ranges),["AMERICANOS_OPERADORES","AMERICANOS_TRACTORES","AMERICANOS_REMOLQUES"]);
+  assert.equal(response.body.sheets.LICENCIAS,undefined);
+  assert.equal(response.body.sheets.AMERICANOS_OPERADORES[1][1],"ANAM-TEST");
+  assert.equal((await h.invoke("catalogos",{catalog:"unknown"})).status,400);
 });
 test("Drive lookalike hosts cannot authorize an arbitrary photo", async () => {
   const h = harness({

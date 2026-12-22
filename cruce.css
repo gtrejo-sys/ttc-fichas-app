@@ -1,0 +1,18 @@
+.cruce-panel { max-width:1000px; padding:24px; background:#2c3237; border:1px solid #505c64; border-radius:10px; }
+.cruce-panel h2 { margin-top:0; }
+.cruce-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin:24px 0 16px; }
+.cruce-fields .field { min-width:0; }
+#cruceCaat, #cruceScac { text-transform:uppercase; }
+.cruce-resultado { max-width:1000px; margin-top:24px; }
+.cruce-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.cruce-actions > div { display:flex; flex-wrap:wrap; gap:12px; }
+#cruceAvisos { color:#ffdc9c; line-height:1.6; white-space:pre-line; }
+.cruce-scroll { max-height:65vh; overflow:auto; overscroll-behavior:contain; background:#fff; border:1px solid #505c64; border-radius:8px; padding:12px; }
+#cruceTabla { width:100%; border-collapse:collapse; table-layout:fixed; font-family:"TTC Card",Arial,sans-serif; color:#000; background:#fff; }
+#cruceTabla th, #cruceTabla td { padding:9px 12px; border:1px solid #000; text-align:left; vertical-align:middle; overflow-wrap:anywhere; font-size:clamp(12px,2vw,17px); }
+#cruceTabla th { width:42%; font-weight:400; }
+#cruceTabla .cruce-grupo th { background:#4472c4; font-size:clamp(15px,2.2vw,20px); font-weight:700; }
+#cruceTabla .cruce-elegido { background:#dadada; font-weight:700; }
+#cruceTabla .cruce-placas { background:#ffff00; }
+#cruceStatus { min-height:1.5em; }
+@media(max-width:700px) { .cruce-fields { grid-template-columns:1fr; } .cruce-panel { padding:18px; } .cruce-actions > div { width:100%; } .cruce-actions button { flex:1; } .cruce-scroll { padding:6px; } #cruceTabla th, #cruceTabla td { padding:8px 6px; } }

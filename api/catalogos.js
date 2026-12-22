@@ -3,6 +3,7 @@ const { google } = require("googleapis");
 const { readDriveImage, parseDriveId } = require("../lib/drive-images");
 
 const SHEET_NAMES = ["TRACTORES", "REMOLQUES", "LICENCIAS", "MARCAS"];
+const AMERICANOS_SHEETS = ["AMERICANOS_OPERADORES", "AMERICANOS_TRACTORES", "AMERICANOS_REMOLQUES"];
 const DEFAULT_ALLOWED_DOMAINS = ["transportesttc.com.mx", "kananlogistic.com.mx"];
 
 function privateKeyFromEnv(value) {
@@ -80,7 +81,7 @@ function getAllowedEmailDomains() {
     .filter(Boolean);
 }
 
-async function readCatalogSheets() {
+async function readCatalogSheets(names = SHEET_NAMES) {
   const spreadsheetId = requiredEnv("GOOGLE_SHEET_ID");
   const clientEmail =
     process.env.GOOGLE_CLIENT_EMAIL || process.env.FIREBASE_CLIENT_EMAIL;
@@ -104,7 +105,7 @@ async function readCatalogSheets() {
   const sheets = google.sheets({ version: "v4", auth });
   const response = await sheets.spreadsheets.values.batchGet({
     spreadsheetId,
-    ranges: SHEET_NAMES,
+    ranges: names,
     majorDimension: "ROWS",
     valueRenderOption: "FORMATTED_VALUE",
   });
@@ -115,7 +116,7 @@ async function readCatalogSheets() {
     output[sheetName] = item.values || [];
   }
 
-  for (const name of SHEET_NAMES) {
+  for (const name of names) {
     if (!output[name]) output[name] = [];
   }
 
@@ -145,7 +146,9 @@ module.exports = async function handler(req, res) {
     initFirebaseAdmin();
     await verifyAuthorizedUser(req);
 
-    const sheets = await readCatalogSheets();
+    const catalog = String(req.query?.catalog || "");
+    if (catalog && catalog !== "americanos") return res.status(400).json({error:"Catálogo no válido"});
+    const sheets = await readCatalogSheets(catalog === "americanos" ? AMERICANOS_SHEETS : SHEET_NAMES);
     const imageId = String(req.query?.imageId || "");
     if (imageId) {
       if (!/^[a-zA-Z0-9_-]{10,}$/.test(imageId) || !imageIsInCatalog(sheets, imageId)) return res.status(404).json({error:"Fotografía no autorizada"});

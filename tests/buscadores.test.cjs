@@ -25,12 +25,12 @@ function setup() {
   const root=new Element();
   const doc={activeElement:null,createElement:tag=>new Element(tag)};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../buscadores.js'),'utf8'),{window:root,document:doc,Event:FakeEvent});
-  function picker(rows,{id='operadorInput',label='Operadores'}={}) {
+  function picker(rows,{id='operadorInput',label='Operadores',allowCustom=false}={}) {
     const parent=new Element(),input=new Element('input'),list=new Element('datalist');
     input.id=id;input.setAttribute('list',id+'List');
     function setRows(values){list.replaceChildren(...values.map(row=>Object.assign(new Element('option'),row)));}
     setRows(rows);parent.append(input,list);
-    const api=root.ttcBuscadores.create({input,list,label});
+    const api=root.ttcBuscadores.create({input,list,label,allowCustom});
     const wrapper=input.parentElement.parentElement,options=wrapper.children[1],toggle=input.parentElement.children[1];
     return {input,list,api,wrapper,options,toggle,setRows,type(value){input.value=value;input.emit('input');}};
   }
@@ -106,4 +106,11 @@ test('carga, bloqueo y cierre de sesión impiden reutilizar opciones antiguas',(
   p.setRows([{value:'Otra sesión',label:'Otra sesión'}]);p.api.setDisabled(false);p.toggle.click();
   assert.equal(p.options.children.length,1);
   assert.equal(p.options.children[0].textContent,'Otra sesión');
+});
+test('CAAT y SCAC permiten usar otro código sin modificar su catálogo de sugerencias',()=>{
+  const {picker}=setup();
+  const p=picker([{value:'1FIA'},{value:'3LW8'}],{id:'cruceCaat',label:'CAAT',allowCustom:true});
+  p.type('ab12');assert.equal(p.options.children[0].textContent,'Usar «AB12»');
+  p.options.children[0].click();assert.equal(p.input.value,'AB12');assert.equal(p.options.hidden,true);
+  assert.equal(p.list.options.length,2);
 });
