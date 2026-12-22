@@ -42,6 +42,12 @@ const operadoresList = document.getElementById("operadoresList");
 const tractoresList = document.getElementById("tractoresList");
 const remolquesList = document.getElementById("remolquesList");
 
+const buscadoresIndividuales = [
+  window.ttcBuscadores.create({input: operadorInput, list: operadoresList, label: "Operadores"}),
+  window.ttcBuscadores.create({input: tractorInput, list: tractoresList, label: "Tractores"}),
+  window.ttcBuscadores.create({input: remolqueInput, list: remolquesList, label: "Remolques"}),
+];
+
 const btnVistaIndividual = document.getElementById("btnVistaIndividual");
 const btnVistaMasiva = document.getElementById("btnVistaMasiva");
 const btnVistaDisponibilidad = document.getElementById("btnVistaDisponibilidad");
@@ -244,9 +250,7 @@ function limpiarSesion() {
 }
 
 function bloquearFormularioIndividual(bloquear) {
-  operadorInput.disabled = bloquear;
-  tractorInput.disabled = bloquear;
-  remolqueInput.disabled = bloquear;
+  buscadoresIndividuales.forEach(buscador => buscador.setDisabled(bloquear));
   generarIndividualBtn.disabled = bloquear;
 }
 

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="platform.css" />
   <link rel="stylesheet" href="certificados.css" />
+  <link rel="stylesheet" href="buscadores.css" />
 </head>
 
 <body>
@@ -61,13 +62,13 @@
 
         <div class="field">
           <label for="tractorInput">Tractor</label>
-          <input id="tractorInput" list="tractoresList" placeholder="Buscar tractor" />
+          <input id="tractorInput" list="tractoresList" placeholder="Buscar tractor" inputmode="numeric" />
           <datalist id="tractoresList"></datalist>
         </div>
 
         <div class="field">
           <label for="remolqueInput">Remolque</label>
-          <input id="remolqueInput" list="remolquesList" placeholder="Buscar remolque" />
+          <input id="remolqueInput" list="remolquesList" placeholder="Buscar remolque" inputmode="numeric" />
           <datalist id="remolquesList"></datalist>
         </div>
 
@@ -199,6 +200,7 @@
   <script src="vendor/html-to-image-1.11.13.js"></script>
   <script src="vendor/fflate-0.8.4.js"></script>
   <script src="fichas.js"></script>
+  <script src="buscadores.js"></script>
   <script src="script.js"></script>
   <script src="disponibilidad.js"></script>
   <script src="vendor/jspdf-4.2.1.umd.min.js"></script>
