@@ -41,6 +41,16 @@ test('copiar HTML escapa contenido y las cadenas largas de identificadores no se
   const lines=core.wrap({measureText:t=>({width:t.length*10})},text,80);
   assert.equal(lines.join(''),text);assert(lines.every(l=>l.length<=8));
 });
+test('el formato profesional del PNG conserva identificadores y no modifica la tabla original',()=>{
+  const source=model({operator:{...data.operators[0],NOMBRE:'JUAN CARLOS HERNÁNDEZ DE LA CRUZ'}}).rows;
+  const before=JSON.stringify(source),image=core.imageRows(source);
+  assert.equal(image.length,20);
+  for(const index of [2,3,4,5,6,7,8,9,11,12,16,18,19]) assert.equal(image[index].value,source[index].value);
+  assert.equal(image[1].value,'Juan Carlos Hernández de la Cruz');
+  assert.equal(image[18].label,'Placas');
+  assert.equal(image[11].label,image[16].label);
+  assert.equal(JSON.stringify(source),before);
+});
 
 function controller({deferFetch=false,deferFonts=false}={}) {
   class Element {

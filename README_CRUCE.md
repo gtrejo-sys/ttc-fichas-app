@@ -6,6 +6,8 @@ Operador, tractor y remolque tienen buscador; CAAT ofrece 1FIA/3LW8 y SCAC TTUC/
 
 ## Base de datos
 
+El PNG utiliza un diseño de documento profesional: encabezados azul marino, etiquetas sobre gris azulado claro, valores negros sobre blanco y bordes finos. La tipografía Inter se incluye localmente con su licencia OFL en `assets/fonts/`. `cruce-core.imageRows()` prepara etiquetas y mayúsculas de presentación sin alterar identificadores, catálogo, tabla HTML ni contenido copiado. La página y la acción Copiar tabla conservan su formato original.
+
 Extracción inicial desde el archivo fuente indicado por el usuario: `https://docs.google.com/spreadsheets/d/1yhtD4QdSKE_SJ_HBKc4nMJKaNXLNGWXFD2A785_4jAg/edit`.
 
 - Operadores: Opera!D4:I39, deduplicados por nombre completo normalizado. ANAM procede **solo de Sheet20!A2:B35**. No se utiliza la copia ANAM de Opera. Se conservaron nombres, fechas e identificaciones como texto, sin reinterpretar fechas ambiguas o perder ceros iniciales. No había correos verificados para convertir nombres en chips de persona.

@@ -10,3 +10,5 @@ Copias locales con versión fija para evitar depender del CDN al abrir la aplica
 | jsPDF         | 4.2.1   | https://github.com/parallax/jsPDF/releases/tag/v4.2.1              | jspdf-LICENSE.txt         |
 
 La tipografía Arimo de `assets/fonts/` usa la licencia OFL incluida en esa carpeta. Tiene métricas compatibles con Arial y se incorpora a las fichas para conservar la composición entre dispositivos.
+
+El PNG de Ficha de cruce usa Inter, incluida en `assets/fonts/Inter.ttf`, con licencia OFL en `assets/fonts/Inter-LICENSE.txt`. Fuente: https://github.com/google/fonts/tree/main/ofl/inter.

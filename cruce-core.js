@@ -65,6 +65,23 @@
     return '<table style="border-collapse:collapse;table-layout:fixed;font:16px Arial,sans-serif;color:#000;background:#fff;width:720px"><colgroup><col style="width:42%"><col style="width:58%"></colgroup><tbody>'+rows.map(r=>r.header?`<tr><th colspan="2" style="${cell}background:#4472c4;font-size:20px;font-weight:bold">${escape(r.label)}</th></tr>`:`<tr><th style="${cell}font-weight:normal;${r.yellow?"background:#ffff00;":""}">${escape(r.label)}</th><td style="${cell}${r.highlight?"background:#dadada;font-weight:bold;":""}">${escape(r.value)}</td></tr>`).join("")+"</tbody></table>";
   }
   function text(rows) { return rows.map(r=>r.header?r.label:`${r.label}\t${r.value}`).join("\n"); }
+  function imageRows(rows) {
+    const labels={
+      "DATOS CHOFER":"Datos del operador", "DATOS DEL TRACTOR:":"Datos del tractor", "DATOS DE LA CAJA":"Datos del remolque",
+      "Número Gafete ANAM:":"Gafete ANAM", "Número de Gafete:":"Gafete único", "SCAC code:":"Código SCAC", "CAAT code:":"Código CAAT",
+      "Estado:":"Estado de registro", "Tipo de caja:":"Tipo de remolque", "NO. ECONÓMICO":"Número económico", "PLACAS":"Placas"
+    };
+    const title=value=>{
+      if(value==="Sin dato" || value.length<=3 || value!==value.toLocaleUpperCase("es"))return value;
+      return value.toLocaleLowerCase("es").split(/(\s+|-)/).map((word,index)=>index>0&&["de","del","la","las","los","y"].includes(word)?word:word.charAt(0).toLocaleUpperCase("es")+word.slice(1)).join("");
+    };
+    return rows.map(row=>{
+      let value=row.value;
+      if(row.label==="Nombre completo:" || row.label==="Estado:")value=title(value);
+      if(row.label==="Tipo de caja:" && value===value.toLocaleUpperCase("es"))value=value.charAt(0)+value.slice(1).toLocaleLowerCase("es");
+      return {label:labels[row.label]||row.label.replace(/:$/,""),value,header:!!row.header};
+    });
+  }
   function wrap(ctx,text,maxWidth) {
     const lines=[]; let current="";
     for(const word of String(text).split(/\s+/)) {
@@ -76,6 +93,6 @@
     if(current||!lines.length)lines.push(current);
     return lines;
   }
-  const api={key,catalogs,build,html,text,wrap};
+  const api={key,catalogs,build,html,text,imageRows,wrap};
   if(typeof module==="object"&&module.exports)module.exports=api;else root.ttcCruceCore=api;
 })(typeof window==="object"?window:globalThis);

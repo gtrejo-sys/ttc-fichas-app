@@ -78,30 +78,30 @@
     }
   }
   async function png(rows) {
-    await document.fonts?.load('18px "TTC Card"');
-    const canvas=document.createElement("canvas");canvas.width=1440;
+    await Promise.all([400,500,600].map(weight=>document.fonts?.load(`${weight} 18px "TTC Cruce"`)));
+    const canvas=document.createElement("canvas");canvas.width=1600;
     const ctx=canvas.getContext("2d");
-    const font=(bold,size=18)=>`${bold?"700":"400"} ${size}px "TTC Card",Arial,sans-serif`;
-    const layout=rows.map(row=>{
-      ctx.font=font(row.header,row.header?20:18);
-      const left=core.wrap(ctx,row.label,row.header?696:278);
-      ctx.font=font(row.highlight);
-      const right=row.header?[]:core.wrap(ctx,row.value,394);
-      return {row,left,right,height:Math.max(44,Math.max(left.length,right.length)*24+20)};
+    const font=(weight=400,size=18)=>`${weight} ${size}px "TTC Cruce",Arial,sans-serif`;
+    const margin=24,tableWidth=752,labelWidth=300,padding=16,lineHeight=25;
+    const layout=core.imageRows(rows).map(row=>{
+      ctx.font=font(row.header?600:500,row.header?20:18);
+      const left=core.wrap(ctx,row.label,(row.header?tableWidth:labelWidth)-padding*2);
+      ctx.font=font();
+      const right=row.header?[]:core.wrap(ctx,row.value,tableWidth-labelWidth-padding*2);
+      return {row,left,right,height:Math.max(row.header?54:50,Math.max(left.length,right.length)*lineHeight+24)};
     });
-    canvas.height=layout.reduce((sum,r)=>sum+r.height,0)*2+4;
-    ctx.scale(2,2);ctx.fillStyle="#fff";ctx.fillRect(0,0,720,canvas.height/2);ctx.translate(0.5,0.5);ctx.textBaseline="top";
-    let y=0;
+    canvas.height=(layout.reduce((sum,r)=>sum+r.height,0)+margin*2)*2;
+    ctx.scale(2,2);ctx.fillStyle="#fff";ctx.fillRect(0,0,800,canvas.height/2);ctx.translate(0.5,0.5);ctx.textBaseline="top";
+    let y=margin;
     for(const {row,left,right,height}of layout) {
-      ctx.fillStyle=row.header?"#4472c4":"#fff";ctx.fillRect(0,y,720,height);
-      if(row.highlight){ctx.fillStyle="#dadada";ctx.fillRect(302,y,418,height);}
-      if(row.yellow){ctx.fillStyle="#ffff00";ctx.fillRect(0,y,302,height);}
-      ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect(0,y,719,height);
-      if(!row.header){ctx.beginPath();ctx.moveTo(302,y);ctx.lineTo(302,y+height);ctx.stroke();}
-      ctx.fillStyle="#000";ctx.font=font(row.header,row.header?20:18);
-      left.forEach((text,i)=>ctx.fillText(text,12,y+10+i*24));
-      ctx.font=font(row.highlight);
-      right.forEach((text,i)=>ctx.fillText(text,314,y+10+i*24));
+      ctx.fillStyle=row.header?"#173354":"#fff";ctx.fillRect(margin,y,tableWidth,height);
+      if(!row.header){ctx.fillStyle="#f1f4f8";ctx.fillRect(margin,y,labelWidth,height);}
+      ctx.strokeStyle="#d9e0e8";ctx.lineWidth=1;ctx.strokeRect(margin,y,tableWidth,height);
+      if(!row.header){ctx.beginPath();ctx.moveTo(margin+labelWidth,y);ctx.lineTo(margin+labelWidth,y+height);ctx.stroke();}
+      ctx.fillStyle=row.header?"#fff":"#23354d";ctx.font=font(row.header?600:500,row.header?20:18);
+      left.forEach((text,i)=>ctx.fillText(text,margin+padding,y+(height-left.length*lineHeight)/2+i*lineHeight));
+      ctx.fillStyle="#171c24";ctx.font=font();
+      right.forEach((text,i)=>ctx.fillText(text,margin+labelWidth+padding,y+(height-right.length*lineHeight)/2+i*lineHeight));
       y+=height;
     }
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("No se pudo preparar la imagen.")),"image/png"));
