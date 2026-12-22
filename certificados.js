@@ -179,6 +179,7 @@
       visibleOptions[activeOption < 0 ? 0 : activeOption].click();
     }
   });
+  toggle.addEventListener("pointerdown", event => event.preventDefault());
   toggle.addEventListener("click", () => {
     if (!ready) return;
     if (!options.hidden) { closeOptions(); return; }
