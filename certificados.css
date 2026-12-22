@@ -9,6 +9,9 @@
 .certificados-resultado { max-width:920px; margin-top:24px; }
 .certificados-output { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:start; }
 .certificados-actions { position:sticky; top:20px; }
+#certPaginas { height:min(65vh,720px); min-height:280px; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-gutter:stable; box-sizing:border-box; padding:12px; border:1px solid #505c64; border-radius:10px; background:#2c3237; }
+#certPaginas:focus-visible { outline:2px solid #86d5ff; outline-offset:3px; }
 #certPaginas canvas { display:block; width:100%; height:auto; background:#fff; box-shadow:0 3px 18px #132b4920; margin-bottom:24px; }
+#certPaginas canvas:last-child { margin-bottom:0; }
 #certStatus { min-height:1.5em; }
 @media(max-width:600px) { .certificados-fields, .certificados-output { grid-template-columns:1fr; } .certificados-actions { position:static; } .certificados-actions button { width:100%; } .certificados-panel { padding:18px; } }
