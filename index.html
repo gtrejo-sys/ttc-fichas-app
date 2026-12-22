@@ -136,7 +136,7 @@
         <p>Selecciona el remolque. Se llenarán las dos páginas del formato: fumigación y limpieza.</p>
         <form id="certificadosForm">
           <div class="certificados-fields">
-            <div class="field"><label for="certRemolque">Remolque</label><select id="certRemolque" required disabled><option value="">Selecciona un remolque</option></select></div>
+            <div class="field"><label for="certRemolque">Remolque</label><div id="certRemolqueSelector" class="cert-remolque-selector"><div class="cert-remolque-control"><input id="certRemolque" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="certRemolqueOpciones" autocomplete="off" inputmode="numeric" placeholder="Escribe o selecciona el número" required disabled /><button id="certRemolqueAbrir" type="button" aria-label="Mostrar remolques" aria-controls="certRemolqueOpciones" disabled>▾</button></div><div id="certRemolqueOpciones" role="listbox" aria-label="Remolques disponibles" hidden></div></div></div>
             <div class="field"><label for="certFecha">Fecha del servicio</label><input id="certFecha" type="date" required /><small>Por defecto hoy; puedes cambiarla.</small></div>
           </div>
           <button id="certRecargar" type="button" hidden>Reintentar carga</button>

@@ -22,14 +22,18 @@ test('las dos páginas utilizan el mismo remolque y fecha; faltantes bloquean ex
   assert.throws(()=>core.unit(undefined), /Selecciona un remolque/);
 });
 
-function controller({deferCatalog = false, deferImages = false} = {}) {
+function controller({deferCatalog = false, deferImages = false, rows = [row]} = {}) {
   class Element {
-    constructor() { this.value='';this.dataset={};this.children=[];this.listeners={}; }
+    constructor() { this.value='';this.dataset={};this.children=[];this.listeners={};this.attributes={}; }
     addEventListener(name, callback) { (this.listeners[name]??=[]).push(callback); }
-    async emit(name) { for (const cb of this.listeners[name]??[]) await cb({preventDefault(){}}); }
+    async emit(name, data = {}) { for (const cb of this.listeners[name]??[]) await cb({preventDefault(){},...data}); }
     replaceChildren(...children) {this.children=children;}
     append(child){this.children.push(child);}
-    setAttribute(){}
+    setAttribute(name,value){this.attributes[name]=value;}
+    removeAttribute(name){delete this.attributes[name];}
+    focus(){}
+    scrollIntoView(){}
+    click(){return this.emit('click');}
     getContext(){return {drawImage(){},scale(){},fillText(){},measureText(text){return {width:text.length*5};}};}
     toDataURL(){return 'data:image/jpeg;base64,test';}
   }
@@ -41,7 +45,7 @@ function controller({deferCatalog = false, deferImages = false} = {}) {
   class Image { set src(value){if(deferImages) images.push(this); else queueMicrotask(()=>this.onload());} }
   const root=new Element();
   root.ttcCertificadosCore=core;
-  root.ttcCatalogos={getRemolques:async()=>{calls++;return deferCatalog?pending:[row];}};
+  root.ttcCatalogos={getRemolques:async()=>{calls++;return deferCatalog?pending:rows;}};
   const saved=[];
   root.jspdf={jsPDF:class {constructor(){this.pages=1;}addPage(){this.pages++;}addImage(){}setProperties(){}save(name){saved.push({name,pages:this.pages});}}};
   const context = {window:root,document:{getElementById:el,createElement:()=>new Element()},Image,setTimeout:cb=>{timer=cb;return 1;},clearTimeout:()=>{timer=null;}};
@@ -52,7 +56,8 @@ function controller({deferCatalog = false, deferImages = false} = {}) {
 test('selección genera preview automáticamente, fecha editable actualiza descarga y selección inválida la retira', async()=>{
   const c=controller();
   await c.el('btnVistaCertificados').emit('click');
-  assert.deepEqual(c.el('certRemolque').children.map(option => [option.value, option.textContent]), [['', 'Selecciona un remolque'], ['7402', '7402']]);
+  await c.el('certRemolqueAbrir').emit('click');
+  assert.deepEqual(c.el('certRemolqueOpciones').children.map(option => option.textContent), ['7402']);
   c.el('certRemolque').value='7402';
   c.el('certFecha').value='2026-12-13';
   await c.el('certRemolque').emit('change');await c.flush();
@@ -73,7 +78,9 @@ test('cerrar sesión descarta cargas de catálogo pendientes',async()=>{
   const opening=c.el('btnVistaCertificados').emit('click');
   await c.root.emit('ttc:signout');c.resolveCatalog([row]);await opening;
   assert.equal(c.el('certRemolque').disabled,true);
-  assert.deepEqual(c.el('certRemolque').children.map(option => option.value), ['']);
+  assert.equal(c.el('certRemolque').value,'');
+  assert.equal(c.el('certRemolqueOpciones').children.length,0);
+  assert.equal(c.el('certRemolqueOpciones').hidden,true);
 });
 
 test('cerrar sesión descarta imágenes pendientes e impide descargar un resultado anterior',async()=>{
@@ -84,4 +91,38 @@ test('cerrar sesión descarta imágenes pendientes e impide descargar un resulta
   for (const img of c.images) img.onload();await drawing;
   await c.el('certDescargar').emit('click');
   assert.equal(c.el('certResultado').hidden,true);assert.equal(c.saved.length,0);
+});
+
+test('búsqueda filtra por número, selección por toque genera PDF y flecha vuelve a mostrar todo',async()=>{
+  const c=controller({rows:[row,{...row,economico:'4207'},{...row,economico:'7403'}]});
+  await c.el('btnVistaCertificados').emit('click');
+  c.el('certRemolque').value='74';await c.el('certRemolque').emit('input');
+  assert.deepEqual(c.el('certRemolqueOpciones').children.map(x=>x.textContent), ['7402','7403']);
+  await c.el('certRemolqueOpciones').children[1].emit('click');await c.flush();
+  assert.equal(c.el('certRemolque').value,'7403');
+  assert.equal(c.el('certRemolqueOpciones').hidden,true);
+  assert.equal(c.el('certResultado').hidden,false);
+  await c.el('certDescargar').emit('click');assert.match(c.saved[0].name,/7403/);
+  await c.el('certRemolqueAbrir').emit('click');
+  assert.deepEqual(c.el('certRemolqueOpciones').children.map(x=>x.textContent), ['4207','7402','7403']);
+  c.el('certRemolque').value='999';await c.el('certRemolque').emit('input');await c.flush();
+  assert.equal(c.el('certRemolqueOpciones').children[0].textContent,'No hay remolques con ese número.');
+  assert.equal(c.el('certResultado').hidden,true);
+  await c.root.emit('ttc:signout');
+  assert.equal(c.el('certRemolqueOpciones').children.length,0);
+  assert.equal(c.el('certRemolqueAbrir').disabled,true);
+});
+
+test('búsqueda permite navegar con flechas, Enter y Escape sin enviar el formulario',async()=>{
+  const c=controller({rows:[row,{...row,economico:'7403'}]});
+  await c.el('btnVistaCertificados').emit('click');
+  await c.el('certRemolque').emit('keydown',{key:'ArrowUp'});
+  assert.equal(c.el('certRemolque').attributes['aria-activedescendant'],'cert-remolque-opcion-1');
+  await c.el('certRemolque').emit('keydown',{key:'Enter'});await c.flush();
+  assert.equal(c.el('certRemolque').value,'7403');
+  assert.equal(c.el('certResultado').hidden,false);
+  await c.el('certRemolqueAbrir').emit('click');
+  await c.el('certRemolque').emit('keydown',{key:'Escape'});
+  assert.equal(c.el('certRemolqueOpciones').hidden,true);
+  assert.equal(c.el('certRemolque').attributes['aria-expanded'],'false');
 });
