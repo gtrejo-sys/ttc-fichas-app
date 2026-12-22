@@ -220,7 +220,7 @@ function cambiarVista(vista) {
   const esInicio = !vista || vista === "inicio";
   document.getElementById("vistaInicio").classList.toggle("active", esInicio);
   document.getElementById("btnVistaInicio").classList.toggle("active", esInicio);
-  document.getElementById("viewTitle").textContent = esIndividual ? "Ficha individual" : esMasiva ? "Carga masiva" : esDisponibilidad ? "Disponibilidad" : esCertificados ? "Certificados de limpieza" : esCruce ? "Ficha de cruce" : "Inicio";
+  document.getElementById("viewTitle").textContent = esIndividual ? "Ficha individual" : esMasiva ? "Carga masiva" : esDisponibilidad ? "Anuncio de disponibilidad" : esCertificados ? "Certificado de limpieza" : esCruce ? "Ficha de cruce" : "Inicio";
   document.getElementById("sidebar").classList.remove("is-open");
   document.getElementById("mobileMenuBtn").setAttribute("aria-expanded", "false");
 
@@ -235,6 +235,16 @@ function cambiarVista(vista) {
   btnVistaDisponibilidad.classList.toggle("active", esDisponibilidad);
   btnVistaCertificados.classList.toggle("active", esCertificados);
   btnVistaCruce.classList.toggle("active", esCruce);
+  document.querySelectorAll(".main-menu .menu-btn").forEach(button => {
+    if (button.classList.contains("active")) {
+      button.setAttribute("aria-current", "page");
+      const group = button.closest(".menu-group");
+      if (group) group.open = true;
+    } else button.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".menu-group").forEach(group => {
+    group.classList.toggle("has-active", Boolean(group.querySelector(".menu-btn.active")));
+  });
 }
 
 function limpiarSesion() {

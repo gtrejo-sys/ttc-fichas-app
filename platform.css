@@ -118,6 +118,27 @@ a:focus-visible {
   border: 0;
   box-shadow: inset 3px 0 #70c7f3;
 }
+.menu-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: 4px;
+  color: #d5e1e9;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.menu-group > summary::-webkit-details-marker { display: none; }
+.menu-group > summary:hover, .menu-group[open] > summary { background: #242b30; }
+.menu-group > summary:focus-visible { outline: 2px solid #86d5ff; outline-offset: 3px; }
+.menu-group.has-active > summary { color: #a1dbff; }
+.menu-group-chevron { font-size: 22px; line-height: 1; transition: transform .15s ease; }
+.menu-group[open] > summary .menu-group-chevron { transform: rotate(90deg); }
+.submenu { display: grid; gap: 4px; margin: 4px 0 8px 13px; padding-left: 8px; border-left: 1px solid #465159; }
+.submenu .menu-btn { width: 100%; min-height: 40px; padding: 10px; font-size: 13px; }
 .account-menu {
   margin-top: auto;
   border-top: 1px solid #465159;

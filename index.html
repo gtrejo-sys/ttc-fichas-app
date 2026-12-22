@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TTC | Herramientas</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="platform.css" />
+  <link rel="stylesheet" href="platform.css?v=submenus-1" />
   <link rel="stylesheet" href="certificados.css" />
   <link rel="stylesheet" href="buscadores.css" />
   <link rel="stylesheet" href="cruce.css?v=profesional-2" />
@@ -30,12 +30,27 @@
         <span><strong>Herramientas TTC</strong><small>Temperaturas controladas</small></span>
       </a>
       <nav class="main-menu" aria-label="Herramientas">
-        <button id="btnVistaInicio" class="menu-btn active" type="button">Inicio</button>
-        <button id="btnVistaIndividual" class="menu-btn" type="button">Ficha individual</button>
-        <button id="btnVistaMasiva" class="menu-btn" type="button">Carga masiva</button>
-        <button id="btnVistaDisponibilidad" class="menu-btn" type="button">Disponibilidad</button>
-        <button id="btnVistaCertificados" class="menu-btn" type="button">Certificados de limpieza</button>
-        <button id="btnVistaCruce" class="menu-btn" type="button">Ficha de cruce</button>
+        <button id="btnVistaInicio" class="menu-btn active" type="button" aria-current="page">Inicio</button>
+        <details class="menu-group" open>
+          <summary>Fichas<span class="menu-group-chevron" aria-hidden="true">›</span></summary>
+          <div class="submenu" role="group" aria-label="Fichas">
+            <button id="btnVistaIndividual" class="menu-btn" type="button">Ficha individual</button>
+            <button id="btnVistaMasiva" class="menu-btn" type="button">Carga masiva</button>
+            <button id="btnVistaCruce" class="menu-btn" type="button">Ficha de cruce</button>
+          </div>
+        </details>
+        <details class="menu-group">
+          <summary>Disponibilidad<span class="menu-group-chevron" aria-hidden="true">›</span></summary>
+          <div class="submenu" role="group" aria-label="Disponibilidad">
+            <button id="btnVistaDisponibilidad" class="menu-btn" type="button">Anuncio de disponibilidad</button>
+          </div>
+        </details>
+        <details class="menu-group">
+          <summary>Despacho<span class="menu-group-chevron" aria-hidden="true">›</span></summary>
+          <div class="submenu" role="group" aria-label="Despacho">
+            <button id="btnVistaCertificados" class="menu-btn" type="button">Certificado de limpieza</button>
+          </div>
+        </details>
       </nav>
       <div class="account-menu"><span id="userEmail"></span><button id="logoutBtn" type="button">Cerrar sesión</button></div>
     </aside>
@@ -48,9 +63,9 @@
         <div class="home-tools">
           <button class="home-tool" data-view="individual" type="button"><strong>Ficha individual</strong><span>Prepara la información de operador, tractor y remolque.</span><em>Crear ficha →</em></button>
           <button class="home-tool" data-view="masiva" type="button"><strong>Carga masiva</strong><span>Genera fichas desde Excel, agrupadas por cliente.</span><em>Cargar archivo →</em></button>
-          <button class="home-tool" data-view="disponibilidad" type="button"><strong>Disponibilidad</strong><span>Prepara anuncios con fotografías autorizadas y ubicaciones.</span><em>Preparar anuncio →</em></button>
-          <button class="home-tool" data-view="certificados" type="button"><strong>Certificados de limpieza</strong><span>Llena los certificados de fumigación y limpieza con los datos del remolque.</span><em>Generar certificado →</em></button>
           <button class="home-tool" data-view="cruce" type="button"><strong>Ficha de cruce</strong><span>Prepara los datos del chofer, tractor y caja para el cruce.</span><em>Preparar ficha →</em></button>
+          <button class="home-tool" data-view="disponibilidad" type="button"><strong>Anuncio de disponibilidad</strong><span>Prepara anuncios con fotografías autorizadas y ubicaciones.</span><em>Preparar anuncio →</em></button>
+          <button class="home-tool" data-view="certificados" type="button"><strong>Certificado de limpieza</strong><span>Llena los certificados de fumigación y limpieza con los datos del remolque.</span><em>Generar certificado →</em></button>
         </div>
       </section>
 
@@ -226,7 +241,7 @@
   <script src="vendor/fflate-0.8.4.js"></script>
   <script src="fichas.js"></script>
   <script src="buscadores.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=submenus-1"></script>
   <script src="disponibilidad.js"></script>
   <script src="vendor/jspdf-4.2.1.umd.min.js"></script>
   <script src="certificados-core.js"></script>
