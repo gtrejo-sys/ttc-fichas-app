@@ -2,6 +2,7 @@
 .certificados-panel h2 { margin-top:0; }
 .certificados-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:24px 0; }
 .certificados-fields .field { display:flex; flex-direction:column; gap:8px; }
+.certificados-fields label { color:#23364a; }
 .certificados-fields input { width:100%; box-sizing:border-box; min-height:44px; padding:10px 12px; border:1px solid #aabccb; border-radius:8px; background:white; color:#23364a; font:inherit; }
 .certificados-fields small { color:#596e80; }
 .certificados-resultado[hidden] { display:none; }
