@@ -204,6 +204,12 @@ a:focus-visible {
   gap: 13px;
   margin-top: 28px;
 }
+.home-groups { display: grid; gap: 22px; margin-top: 28px; }
+.home-group > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 12px 16px; background: #282f34; border: 1px solid #465159; border-radius: 6px; color: #d9ebf7; font-size: 18px; font-weight: 600; list-style: none; cursor: pointer; }
+.home-group > summary::-webkit-details-marker { display: none; }
+.home-group > summary:focus-visible { outline: 2px solid #86d5ff; outline-offset: 3px; }
+.home-group[open] > summary .menu-group-chevron { transform: rotate(90deg); }
+.home-group .home-tools { margin-top: 12px; }
 .home-tool {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
