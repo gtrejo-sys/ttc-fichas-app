@@ -63,15 +63,13 @@
   function selected(rows,input,id) {return rows.find(row=>core.key(row[id])===core.key(input.value));}
   function render(rows) {
     body.replaceChildren();
-    for(const row of rows) {
+    for(const row of core.imageRows(rows)) {
       const tr=document.createElement("tr"),label=document.createElement("th");
       label.textContent=row.label;
       if(row.header){tr.className="cruce-grupo";label.colSpan=2;label.scope="colgroup";tr.append(label);}
       else {
         label.scope="row";
-        if(row.yellow)label.className="cruce-placas";
         const value=document.createElement("td");value.textContent=row.value;
-        if(row.highlight)value.className="cruce-elegido";
         tr.append(label,value);
       }
       body.append(tr);

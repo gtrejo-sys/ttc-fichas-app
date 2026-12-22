@@ -36,7 +36,7 @@ test('copiar HTML escapa contenido y las cadenas largas de identificadores no se
   const html=core.html(out.rows);
   assert(!html.includes('<img'));
   assert(html.includes('&lt;img'));
-  assert(core.text(out.rows).includes('Número de visa:\t0000123'));
+  assert(core.text(out.rows).includes('Número de visa\t0000123'));
   const text='ANAM-IDENTIFICADOR-MUY-LARGO-000123456789';
   const lines=core.wrap({measureText:t=>({width:t.length*10})},text,80);
   assert.equal(lines.join(''),text);assert(lines.every(l=>l.length<=8));
@@ -50,6 +50,8 @@ test('el formato profesional del PNG conserva identificadores y no modifica la t
   assert.equal(image[18].label,'Placas');
   assert.equal(image[11].label,image[16].label);
   assert.equal(JSON.stringify(source),before);
+  assert(core.text(source).includes('Placas\tMX-TEST'));
+  assert(core.html(source).includes('Datos del operador'));
 });
 
 function controller({deferFetch=false,deferFonts=false}={}) {
@@ -86,6 +88,8 @@ function controller({deferFetch=false,deferFonts=false}={}) {
 test('seleccionar crea tabla y PNG; códigos editados actualizan la copia y selección inválida retira exportación',async()=>{
   const c=controller();await c.el('btnVistaCruce').emit('click');await c.fill();await c.flush();
   assert.equal(c.el('cruceResultado').hidden,false);assert.equal(c.el('cruceFilas').children.length,20);
+  assert.equal(c.el('cruceFilas').children[0].children[0].textContent,'Datos del operador');
+  assert.equal(c.el('cruceFilas').children[18].children[0].textContent,'Placas');
   // El change que emite el navegador al salir del campo no debe retirar el botón antes del clic.
   await c.el('cruceRemolque').emit('change');
   assert.equal(c.el('cruceResultado').hidden,false);

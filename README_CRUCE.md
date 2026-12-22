@@ -2,11 +2,11 @@
 
 La sección **Ficha de cruce** usa tres tablas complementarias en el mismo Google Sheets configurado en `GOOGLE_SHEET_ID`: `AMERICANOS_OPERADORES`, `AMERICANOS_TRACTORES` y `AMERICANOS_REMOLQUES`. La API `/api/catalogos?catalog=americanos` exige la misma sesión Firebase y dominio de empresa que el resto de las herramientas. El catálogo normal no incluye estos datos personales adicionales. No hay datos reales de operadores en archivos estáticos o pruebas del repositorio.
 
-Operador, tractor y remolque tienen buscador; CAAT ofrece 1FIA/3LW8 y SCAC TTUC/TEUR, y ambos aceptan otro código escrito. La tabla se actualiza automáticamente y conserva las 20 filas del formato Datos clientes!C2:D21, con sus tres grupos, dos columnas y colores. Se copia como HTML con una alternativa de texto, o se descarga como PNG. No genera PDF. Una selección incompleta o inválida retira el resultado anterior. Cerrar sesión limpia tablas, menús, datos y URLs de imágenes, y descarta respuestas pendientes.
+Operador, tractor y remolque tienen buscador; CAAT ofrece 1FIA/3LW8 y SCAC TTUC/TEUR, y ambos aceptan otro código escrito. La tabla se actualiza automáticamente y conserva las 20 filas del formato Datos clientes!C2:D21, con sus tres grupos y dos columnas. Se copia como HTML con una alternativa de texto, o se descarga como PNG. No genera PDF. Una selección incompleta o inválida retira el resultado anterior. Cerrar sesión limpia tablas, menús, datos y URLs de imágenes, y descarta respuestas pendientes.
 
 ## Base de datos
 
-El PNG utiliza un diseño de documento profesional: encabezados azul marino, etiquetas sobre gris azulado claro, valores negros sobre blanco y bordes finos. La tipografía Inter se incluye localmente con su licencia OFL en `assets/fonts/`. `cruce-core.imageRows()` prepara etiquetas y mayúsculas de presentación sin alterar identificadores, catálogo, tabla HTML ni contenido copiado. La página y la acción Copiar tabla conservan su formato original.
+El PNG, la vista previa y la tabla copiada comparten el diseño profesional aprobado: encabezados azul marino, etiquetas sobre gris azulado claro, valores negros sobre blanco y bordes finos. La tipografía Inter se incluye localmente con su licencia OFL en `assets/fonts/`. `cruce-core.imageRows()` prepara etiquetas y mayúsculas de presentación sin alterar identificadores o catálogo. Los recursos de esta sección llevan una versión en la URL para renovar las copias almacenadas en el navegador.
 
 Extracción inicial desde el archivo fuente indicado por el usuario: `https://docs.google.com/spreadsheets/d/1yhtD4QdSKE_SJ_HBKc4nMJKaNXLNGWXFD2A785_4jAg/edit`.
 
