@@ -62,7 +62,7 @@
   const escape=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
   function html(rows) {
     const cell="border:1px solid #000;padding:8px 12px;text-align:left;vertical-align:middle;";
-    return '<table style="border-collapse:collapse;font:16px Arial,sans-serif;color:#000;background:#fff;width:720px"><tbody>'+rows.map(r=>r.header?`<tr><th colspan="2" style="${cell}background:#4472c4;font-size:20px;font-weight:bold">${escape(r.label)}</th></tr>`:`<tr><th style="${cell}width:42%;font-weight:normal;${r.yellow?"background:#ffff00;":""}">${escape(r.label)}</th><td style="${cell}${r.highlight?"background:#dadada;font-weight:bold;":""}">${escape(r.value)}</td></tr>`).join("")+"</tbody></table>";
+    return '<table style="border-collapse:collapse;table-layout:fixed;font:16px Arial,sans-serif;color:#000;background:#fff;width:720px"><colgroup><col style="width:42%"><col style="width:58%"></colgroup><tbody>'+rows.map(r=>r.header?`<tr><th colspan="2" style="${cell}background:#4472c4;font-size:20px;font-weight:bold">${escape(r.label)}</th></tr>`:`<tr><th style="${cell}font-weight:normal;${r.yellow?"background:#ffff00;":""}">${escape(r.label)}</th><td style="${cell}${r.highlight?"background:#dadada;font-weight:bold;":""}">${escape(r.value)}</td></tr>`).join("")+"</tbody></table>";
   }
   function text(rows) { return rows.map(r=>r.header?r.label:`${r.label}\t${r.value}`).join("\n"); }
   function wrap(ctx,text,maxWidth) {

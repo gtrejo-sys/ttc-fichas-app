@@ -76,6 +76,11 @@ function controller({deferFetch=false,deferFonts=false}={}) {
 test('seleccionar crea tabla y PNG; códigos editados actualizan la copia y selección inválida retira exportación',async()=>{
   const c=controller();await c.el('btnVistaCruce').emit('click');await c.fill();await c.flush();
   assert.equal(c.el('cruceResultado').hidden,false);assert.equal(c.el('cruceFilas').children.length,20);
+  // El change que emite el navegador al salir del campo no debe retirar el botón antes del clic.
+  await c.el('cruceRemolque').emit('change');
+  assert.equal(c.el('cruceResultado').hidden,false);
+  assert.equal(c.el('cruceCopiar').disabled,false);
+  assert.equal(c.el('cruceDescargar').disabled,false);
   await c.el('cruceDescargar').emit('click');assert.deepEqual(c.downloads,['Ficha-de-cruce-100-200.png']);
   c.el('cruceCaat').value='OTRO';c.el('cruceScac').value='ABCD';await c.el('cruceCaat').emit('input');
   assert.equal(c.el('cruceResultado').hidden,true);assert(c.revoked.length);

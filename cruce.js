@@ -6,7 +6,7 @@
   const lists={operator:el("cruceOperadoresList"),tractor:el("cruceTractoresList"),trailer:el("cruceRemolquesList")};
   const pickers=Object.entries(fields).map(([name,input])=>window.ttcBuscadores.create({input,list:lists[name]||el(name==="caat"?"cruceCaatList":"cruceScacList"),label:{operator:"Operadores",tractor:"Tractores",trailer:"Remolques",caat:"CAAT",scac:"SCAC"}[name],allowCustom:name==="caat"||name==="scac"}));
   const status=el("cruceStatus"),result=el("cruceResultado"),body=el("cruceFilas"),copy=el("cruceCopiar"),download=el("cruceDescargar"),retry=el("cruceReintentar");
-  let data=null,ready=false,loading=false,epoch=0,revision=0,activeUser=null,request=null,timer,snapshot=null,imageUrl="";
+  let data=null,ready=false,loading=false,epoch=0,revision=0,activeUser=null,request=null,timer,snapshot=null,imageUrl="",formKey="";
   const user=()=>window.ttcAuth?.auth?.currentUser;
   const message=text=>{status.textContent=text;};
   function invalidate() {
@@ -50,6 +50,9 @@
     } finally {if(epoch===currentEpoch){loading=false;request=null;}}
   }
   function schedule() {
+    const nextKey=JSON.stringify(Object.values(fields).map(input=>core.key(input.value)));
+    if(nextKey===formKey)return;
+    formKey=nextKey;
     invalidate();
     if(!ready)return;
     if(!fields.operator.value.trim()||!fields.tractor.value.trim()||!fields.trailer.value.trim()){
@@ -117,7 +120,7 @@
       if(rev!==revision||user()!==activeUser)return;
       imageUrl=URL.createObjectURL(blob);download.disabled=false;
       message(model.warnings.length?"Ficha lista. Revisa los datos pendientes indicados abajo.":"Ficha de cruce lista para copiar o descargar.");
-    } catch(error){if(rev===revision)message(error.message||"No se pudo preparar la ficha.");}
+    } catch(error){if(rev===revision){formKey="";message(error.message||"No se pudo preparar la ficha.");}}
   }
   copy.addEventListener("click",async()=>{
     if(!snapshot||user()!==activeUser)return;
@@ -143,7 +146,7 @@
   el("cruceForm").addEventListener("submit",event=>{event.preventDefault();schedule();});
   el("btnVistaCruce").addEventListener("click",open);retry.addEventListener("click",open);
   window.addEventListener("ttc:signout",()=>{
-    epoch++;request?.abort();request=null;loading=false;ready=false;data=null;activeUser=null;
+    epoch++;request?.abort();request=null;loading=false;ready=false;data=null;activeUser=null;formKey="";
     invalidate();Object.values(lists).forEach(list=>list.replaceChildren());
     Object.values(fields).forEach(input=>{input.value="";});fields.caat.value="1FIA";fields.scac.value="TTUC";
     pickers.forEach(p=>p.setDisabled(true));retry.hidden=true;message("");
