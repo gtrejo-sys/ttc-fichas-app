@@ -6,6 +6,7 @@
   <title>TTC | Herramientas</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="platform.css" />
+  <link rel="stylesheet" href="certificados.css" />
 </head>
 
 <body>
@@ -31,6 +32,7 @@
         <button id="btnVistaIndividual" class="menu-btn" type="button">Ficha individual</button>
         <button id="btnVistaMasiva" class="menu-btn" type="button">Carga masiva</button>
         <button id="btnVistaDisponibilidad" class="menu-btn" type="button">Disponibilidad</button>
+        <button id="btnVistaCertificados" class="menu-btn" type="button">Certificados de limpieza</button>
       </nav>
       <div class="account-menu"><span id="userEmail"></span><button id="logoutBtn" type="button">Cerrar sesión</button></div>
     </aside>
@@ -44,6 +46,7 @@
           <button class="home-tool" data-view="individual" type="button"><strong>Ficha individual</strong><span>Prepara la información de operador, tractor y remolque.</span><em>Crear ficha →</em></button>
           <button class="home-tool" data-view="masiva" type="button"><strong>Carga masiva</strong><span>Genera fichas desde Excel, agrupadas por cliente.</span><em>Cargar archivo →</em></button>
           <button class="home-tool" data-view="disponibilidad" type="button"><strong>Disponibilidad</strong><span>Prepara anuncios con fotografías autorizadas y ubicaciones.</span><em>Preparar anuncio →</em></button>
+          <button class="home-tool" data-view="certificados" type="button"><strong>Certificados de limpieza</strong><span>Llena los certificados de fumigación y limpieza con los datos del remolque.</span><em>Generar certificado →</em></button>
         </div>
       </section>
 
@@ -127,6 +130,24 @@
       </div>
     </section>
 
+    <section id="vistaCertificados" class="view" aria-label="Certificados de limpieza">
+      <div class="certificados-panel">
+        <h2>Generar certificados de limpieza</h2>
+        <p>Selecciona el remolque. Se llenarán las dos páginas del formato: fumigación y limpieza.</p>
+        <form id="certificadosForm">
+          <div class="certificados-fields">
+            <div class="field"><label for="certRemolque">Remolque</label><input id="certRemolque" list="certRemolquesList" placeholder="Buscar número económico" autocomplete="off" required disabled /><datalist id="certRemolquesList"></datalist></div>
+            <div class="field"><label for="certFecha">Fecha del servicio</label><input id="certFecha" type="date" required /><small>Por defecto hoy; puedes cambiarla.</small></div>
+          </div>
+          <button id="certRecargar" type="button" hidden>Reintentar carga</button>
+        </form>
+        <p id="certStatus" role="status" aria-live="polite"></p>
+      </div>
+      <div id="certResultado" class="certificados-resultado" hidden>
+        <h3>Vista previa · 2 páginas</h3>
+        <div class="certificados-output"><div id="certPaginas"></div><div class="certificados-actions"><button id="certDescargar" type="button">Descargar PDF</button></div></div>
+      </div>
+    </section>
       </div>
     </main>
   </div>
@@ -180,6 +201,9 @@
   <script src="fichas.js"></script>
   <script src="script.js"></script>
   <script src="disponibilidad.js"></script>
+  <script src="vendor/jspdf-4.2.1.umd.min.js"></script>
+  <script src="certificados-core.js"></script>
+  <script src="certificados.js"></script>
 
 </body>
 </html>

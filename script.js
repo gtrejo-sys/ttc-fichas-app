@@ -45,6 +45,7 @@ const remolquesList = document.getElementById("remolquesList");
 const btnVistaIndividual = document.getElementById("btnVistaIndividual");
 const btnVistaMasiva = document.getElementById("btnVistaMasiva");
 const btnVistaDisponibilidad = document.getElementById("btnVistaDisponibilidad");
+const btnVistaCertificados = document.getElementById("btnVistaCertificados");
 const vistaIndividual = document.getElementById("vistaIndividual");
 const vistaMasiva = document.getElementById("vistaMasiva");
 const vistaDisponibilidad = document.getElementById("vistaDisponibilidad");
@@ -57,7 +58,7 @@ let sessionEpoch = 0;
 document.getElementById("btnVistaInicio").addEventListener("click", () => cambiarVista("inicio"));
 document.querySelector(".app-brand").addEventListener("click", event => { event.preventDefault(); cambiarVista("inicio"); });
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
-  ({individual:btnVistaIndividual,masiva:btnVistaMasiva,disponibilidad:btnVistaDisponibilidad})[button.dataset.view].click();
+  ({individual:btnVistaIndividual,masiva:btnVistaMasiva,disponibilidad:btnVistaDisponibilidad,certificados:btnVistaCertificados})[button.dataset.view].click();
 }));
 document.getElementById("mobileMenuBtn").addEventListener("click", event => {
   const open = document.getElementById("sidebar").classList.toggle("is-open");
@@ -100,6 +101,18 @@ btnVistaMasiva.addEventListener("click", async () => {
 });
 
 btnVistaDisponibilidad.addEventListener("click", () => cambiarVista("disponibilidad"));
+btnVistaCertificados.addEventListener("click", () => cambiarVista("certificados"));
+
+// Reutiliza el catálogo autenticado; nunca publica los datos en archivos estáticos.
+window.ttcCatalogos = {
+  async getRemolques() {
+    const epoch = sessionEpoch;
+    if (!isAllowedCompanyUser(window.ttcAuth?.auth?.currentUser)) throw new Error("Inicia sesión con tu cuenta de la empresa.");
+    await cargarCatalogosSiEsNecesario();
+    if (epoch !== sessionEpoch || !isAllowedCompanyUser(window.ttcAuth?.auth?.currentUser)) throw new Error("La sesión cambió. Vuelve a abrir Certificados.");
+    return Array.from(state.remolques.values(), row => ({economico: row.economico, placas: row.placas, marca: row.marca, modelo: row.modelo}));
+  }
+};
 
 processBtn.addEventListener("click", processExcelFile);
 generarIndividualBtn.addEventListener("click", generarFichaIndividual);
@@ -194,20 +207,23 @@ function cambiarVista(vista) {
   const esIndividual = vista === "individual";
   const esMasiva = vista === "masiva";
   const esDisponibilidad = vista === "disponibilidad";
+  const esCertificados = vista === "certificados";
   const esInicio = !vista || vista === "inicio";
   document.getElementById("vistaInicio").classList.toggle("active", esInicio);
   document.getElementById("btnVistaInicio").classList.toggle("active", esInicio);
-  document.getElementById("viewTitle").textContent = esIndividual ? "Ficha individual" : esMasiva ? "Carga masiva" : esDisponibilidad ? "Disponibilidad" : "Inicio";
+  document.getElementById("viewTitle").textContent = esIndividual ? "Ficha individual" : esMasiva ? "Carga masiva" : esDisponibilidad ? "Disponibilidad" : esCertificados ? "Certificados de limpieza" : "Inicio";
   document.getElementById("sidebar").classList.remove("is-open");
   document.getElementById("mobileMenuBtn").setAttribute("aria-expanded", "false");
 
   vistaIndividual.classList.toggle("active", esIndividual);
   vistaMasiva.classList.toggle("active", esMasiva);
   vistaDisponibilidad.classList.toggle("active", esDisponibilidad);
+  document.getElementById("vistaCertificados").classList.toggle("active", esCertificados);
 
   btnVistaIndividual.classList.toggle("active", esIndividual);
   btnVistaMasiva.classList.toggle("active", esMasiva);
   btnVistaDisponibilidad.classList.toggle("active", esDisponibilidad);
+  btnVistaCertificados.classList.toggle("active", esCertificados);
 }
 
 function limpiarSesion() {
